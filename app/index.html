@@ -985,7 +985,7 @@ const Snd = (function(){
   }
   function play(kind){
     try{
-      if(window.TamaraNative && window.TamaraNative.beep){ window.TamaraNative.beep(kind); return; }
+      if(window.SfdNative && window.SfdNative.beep){ window.SfdNative.beep(kind); return; }
     }catch(e){}
     web(kind);
   }
@@ -998,7 +998,7 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden) S
 function beep(kind){
   try{
     const u = inAppSound();
-    if(u && window.TamaraNative && window.TamaraNative.playDeviceSound){ window.TamaraNative.playDeviceSound(u); return; }
+    if(u && window.SfdNative && window.SfdNative.playDeviceSound){ window.SfdNative.playDeviceSound(u); return; }
   }catch(e){}
  Snd.play(kind); }
 function durTxt(m){ m = Math.max(0, Math.round(+m || 0)); if(m < 60) return m + ' دقيقة'; const h = Math.floor(m/60), r = m%60; return h + ' ساعة' + (r ? ' و' + r + ' دقيقة' : ''); }
@@ -1161,7 +1161,7 @@ function setInAppSound(uri, name){
 }
 function inAppSound(){ try{ return localStorage.getItem(SND_KEY) || ''; }catch(e){ return ''; } }
 function ringtoneList(){
-  try{ if(window.TamaraNative && window.TamaraNative.deviceRingtones) return JSON.parse(window.TamaraNative.deviceRingtones() || '[]'); }catch(e){}
+  try{ if(window.SfdNative && window.SfdNative.deviceRingtones) return JSON.parse(window.SfdNative.deviceRingtones() || '[]'); }catch(e){}
   return [];
 }
 function openSoundPicker(){
@@ -1189,7 +1189,7 @@ function openSoundPicker(){
     const uri = it.getAttribute('data-uri') || '';
     const name = it.getAttribute('data-name') || '';
     setInAppSound(uri, name);
-    if(uri){ try{ window.TamaraNative.playDeviceSound(uri); }catch(e){} }
+    if(uri){ try{ window.SfdNative.playDeviceSound(uri); }catch(e){} }
     box.remove();
   });
 }
@@ -1211,7 +1211,7 @@ function pendingCount(){
 }
 function pushBadge(){
   try{
-    if(window.TamaraNative && window.TamaraNative.setBadge) window.TamaraNative.setBadge(pendingCount());
+    if(window.SfdNative && window.SfdNative.setBadge) window.SfdNative.setBadge(pendingCount());
   }catch(e){}
 }
 function updateAnnBadge(){
@@ -1305,16 +1305,16 @@ async function apiDel(){ throw new Error('read-only'); }
 
 
 /* ============ الدخول بالبصمة ============ */
-function bioNative(){ return !!(window.TamaraNative && TamaraNative.bioPrompt); }
+function bioNative(){ return !!(window.SfdNative && SfdNative.bioPrompt); }
 /* ===== جلسة محفوظة في Android Keystore (بتتفتح بالبصمة بس) ===== */
-function secNative(){ return !!(window.TamaraNative && TamaraNative.secSave); }
-function secHas(){ try{ return secNative() && !!TamaraNative.secHas(); }catch(e){ return false; } }
-function secClear(){ try{ if(secNative()) TamaraNative.secClear(); }catch(e){} }
+function secNative(){ return !!(window.SfdNative && SfdNative.secSave); }
+function secHas(){ try{ return secNative() && !!SfdNative.secHas(); }catch(e){ return false; } }
+function secClear(){ try{ if(secNative()) SfdNative.secClear(); }catch(e){} }
 function secSave(d, done){
   if(!secNative()){ if(done) done(false); return; }
   try{
     window.__secCb = function(ok){ window.__secCb = null; if(done) done(!!ok); };
-    TamaraNative.secSave(JSON.stringify(d), 'تفعيل الدخول بالبصمة', 'إلغاء');
+    SfdNative.secSave(JSON.stringify(d), 'تفعيل الدخول بالبصمة', 'إلغاء');
   }catch(e){ if(done) done(false); }
 }
 function secLockBox(){
@@ -1349,7 +1349,7 @@ function secUnlock(){
       }
       bioFallback(document.getElementById('bioLock'));
     };
-    TamaraNative.secLoad('افتح SFD Driver بالبصمة', 'إلغاء');
+    SfdNative.secLoad('افتح SFD Driver بالبصمة', 'إلغاء');
   }catch(e){ bioFallback(document.getElementById('bioLock')); }
 }
 function secBoot(){ secLockBox().style.display = 'flex'; secUnlock(); }
@@ -1388,7 +1388,7 @@ function ensureOfflineBtn(){
 }
 function bioOn(){ try{ return localStorage.getItem('tamara_bio') === '1'; }catch(e){ return false; } }
 function bioSet(v){ try{ if(v) localStorage.setItem('tamara_bio','1'); else localStorage.removeItem('tamara_bio'); }catch(e){} }
-function bioAvailable(){ try{ return bioNative() && !!TamaraNative.bioAvailable(); }catch(e){ return false; } }
+function bioAvailable(){ try{ return bioNative() && !!SfdNative.bioAvailable(); }catch(e){ return false; } }
 function bioAsk(){
   try{
     if(secNative()) return;
@@ -1418,7 +1418,7 @@ function runBio(cb){
       if(ok){ if(box) box.style.display = 'none'; try{ if(cb) cb(); }catch(e){} }
       else { bioFallback(box); }
     };
-    TamaraNative.bioPrompt('دخول SFD Driver', 'إلغاء');
+    SfdNative.bioPrompt('دخول SFD Driver', 'إلغاء');
   }catch(e){ bioFallback(document.getElementById('bioLock')); }
 }
 function bioGate(cb){
@@ -1510,7 +1510,7 @@ function bioDisable(){
       } else { try{ toast('ماتلغيش — جرّب تاني'); }catch(e){} }
       bioRefresh();
     };
-    TamaraNative.secLoad('إلغاء الدخول بالبصمة', 'رجوع');
+    SfdNative.secLoad('إلغاء الدخول بالبصمة', 'رجوع');
   }catch(e){ bioRefresh(); }
 }
 function wireBio(){
@@ -2130,8 +2130,8 @@ function checkGate(){
     g.classList.remove('on');
   }
 }
-var _gl=document.getElementById('gateLoc'); if(_gl) _gl.addEventListener('click', function(){ location.href = 'tamara://settings/location'; });
-var _gn=document.getElementById('gateNet'); if(_gn) _gn.addEventListener('click', function(){ location.href = 'tamara://settings/wireless'; });
+var _gl=document.getElementById('gateLoc'); if(_gl) _gl.addEventListener('click', function(){ location.href = 'sfd://settings/location'; });
+var _gn=document.getElementById('gateNet'); if(_gn) _gn.addEventListener('click', function(){ location.href = 'sfd://settings/wireless'; });
 window.addEventListener('online', checkGate);
 window.addEventListener('offline', checkGate);
 
@@ -2471,10 +2471,10 @@ function startApp(sm){ try{ offlineBanner(); }catch(e){}
   });
   step('gate', checkGate);
   if(!sm) step('gateTimer', function(){ setInterval(checkGate, 4000); });
-  if(!sm) setTimeout(function(){ try{ if(window.TamaraNative && window.TamaraNative.askBubble) window.TamaraNative.askBubble(); }catch(e){} }, 5000);
+  if(!sm) setTimeout(function(){ try{ if(window.SfdNative && window.SfdNative.askBubble) window.SfdNative.askBubble(); }catch(e){} }, 5000);
   step('soundLabel', applySoundLabel);
   if(!sm) setTimeout(function(){
-    try{ if(window.TamaraNative && window.TamaraNative.pushToken){ var t = window.TamaraNative.pushToken(); if(t) registerPush(t); } }catch(e){}
+    try{ if(window.SfdNative && window.SfdNative.pushToken){ var t = window.SfdNative.pushToken(); if(t) registerPush(t); } }catch(e){}
     loadAuto();
   }, 3000);
   var __bgAt = 0;
@@ -2597,21 +2597,22 @@ function tickClock(){
 }
 
 /* ===== التحديث الذاتي ===== */
-const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
+const BASE = 'https://tamaraapp2026.github.io/speedforce-site/';
+const VER_URL = BASE + 'version.json';
 /* عناوين بديلة: الجديد أولًا وبعده القديم، عشان التحويل للدومين الجديد ميكسرش التحديث */
 const VER_URLS = [
-  'https://tamaraapp2026.github.io/speedforce-site/version.json'
+  BASE + 'version.json'
 ];
 let APP_VC = 0, APP_VN = '', UPD = null, UPD_DISMISSED = 0;
 (function(){
   try{
-    if(window.TamaraNative && TamaraNative.appVersion){
-      const s = String(TamaraNative.appVersion()).split('|');
+    if(window.SfdNative && SfdNative.appVersion){
+      const s = String(SfdNative.appVersion()).split('|');
       APP_VC = parseInt(s[0],10) || 0; APP_VN = s[1] || '';
     }
   }catch(e){}
 })();
-function nativeApp(){ return !!(window.TamaraNative && TamaraNative.appVersion); }
+function nativeApp(){ return !!(window.SfdNative && SfdNative.appVersion); }
 function updForced(){ return !!(UPD && UPD.minVersionCode && APP_VC < (parseInt(UPD.minVersionCode,10)||0)); }
 let MYDATA = null, MYDATA_AT = 0;
 function mdMoney(v){
@@ -2847,7 +2848,7 @@ window.__installStuck = function(){
   var cl = document.getElementById('dlClose'); if(cl) cl.classList.remove('hide');
 };
 function dlAltUrl(){
-  try{ return (UPD && UPD.url) || 'https://tamaraapp2026.github.io/speedforce-site/SFD-Driver.apk'; }catch(e){ return 'https://tamaraapp2026.github.io/speedforce-site/SFD-Driver.apk'; }
+  try{ return (UPD && UPD.url) || BASE + 'SFD-Driver.apk'; }catch(e){ return BASE + 'SFD-Driver.apk'; }
 }
 function arNum(v){ var t = String(v); if(lang() === 'en') return t; return t.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }).replace(/\./g,'٫').replace(/,/g,'٬'); }
 window.__apkProgress = function(done, total){
@@ -2880,26 +2881,26 @@ window.__apkFail = function(){
 };
 function doUpdate(){
   const en = (lang() === 'en');
-  const url = (UPD && UPD.url) || 'https://tamaraapp2026.github.io/speedforce-site/SFD-Driver.apk';
+  const url = (UPD && UPD.url) || BASE + 'SFD-Driver.apk';
   const msg = document.getElementById('updMsg');
   if(!nativeApp()){ window.open(url, '_blank'); return; }
   let can = true;
-  try{ can = TamaraNative.canInstall(); }catch(e){}
+  try{ can = SfdNative.canInstall(); }catch(e){}
   if(!can){
-    try{ TamaraNative.openInstallSettings(); }catch(e){}
+    try{ SfdNative.openInstallSettings(); }catch(e){}
     if(msg) msg.textContent = en ? 'Allow "install unknown apps" for SFD Driver, then tap Update again.' : 'اسمح لـSFD Driver بـ«تثبيت تطبيقات غير معروفة»، وبعدين اضغط تحديث تاني.';
     return;
   }
   dlShow();
   try{
-    TamaraNative.installUpdate(url);
+    SfdNative.installUpdate(url);
     if(msg) msg.textContent = en ? 'Downloading… the install window will appear.' : 'بيتحمّل… هيظهر مربع التثبيت.';
   }catch(e){}
 }
 document.getElementById('updNow').addEventListener('click', doUpdate);
 document.getElementById('dlAlt').addEventListener('click', function(){
   var u = dlAltUrl();
-  try{ if(window.TamaraNative && TamaraNative.openUrl) { TamaraNative.openUrl(u); return; } }catch(e){}
+  try{ if(window.SfdNative && SfdNative.openUrl) { SfdNative.openUrl(u); return; } }catch(e){}
   try{ window.open(u, '_blank'); }catch(e){}
 });
 document.getElementById('dlClose').addEventListener('click', function(){
@@ -2942,8 +2943,8 @@ document.getElementById('sndGo').addEventListener('click', function(e){
 document.getElementById('chGo').addEventListener('click', function(e){
   e.preventDefault();
   try{
-    if(window.TamaraNative && window.TamaraNative.openChannelSettings){
-      window.TamaraNative.openChannelSettings('orders_v3');
+    if(window.SfdNative && window.SfdNative.openChannelSettings){
+      window.SfdNative.openChannelSettings('orders_v3');
     } else {
       alert('ده بيفتح إعدادات الإشعارات في تطبيق الأندرويد.');
     }
@@ -2952,8 +2953,8 @@ document.getElementById('chGo').addEventListener('click', function(e){
 document.getElementById('sndTestGo').addEventListener('click', function(e){
   e.preventDefault();
   try{
-    if(window.TamaraNative && window.TamaraNative.testNotify){
-      window.TamaraNative.testNotify(10);
+    if(window.SfdNative && window.SfdNative.testNotify){
+      window.SfdNative.testNotify(10);
       toast('هيظهر إشعار بعد 10 ثواني — اقفل الشاشة دلوقتي');
     } else {
       alert('ده بيشتغل في تطبيق الأندرويد بس.');
@@ -2964,7 +2965,7 @@ function renderBubbleState(){
   const st = document.getElementById('bubbleState'), bt = document.getElementById('battState');
   const go = document.getElementById('bubbleGo');
   if(!st) return;
-  const N = window.TamaraNative;
+  const N = window.SfdNative;
   if(!N || !N.bubbleAllowed){ st.textContent = 'متاحة في تطبيق الأندرويد بس'; if(bt) bt.textContent = '—'; return; }
   let on = false, ok = false, bat = true;
   try{ ok = !!N.bubbleAllowed(); }catch(e){}
@@ -2979,7 +2980,7 @@ function renderBubbleState(){
 document.getElementById('bubbleGo').addEventListener('click', function(e){
   e.preventDefault();
   try{
-    const N = window.TamaraNative;
+    const N = window.SfdNative;
     if(!N || !N.bubbleAllowed){ alert('الفقاعة متاحة في تطبيق الأندرويد بس.'); return; }
     if(!N.bubbleAllowed()){ if(N.openBubbleSettings) N.openBubbleSettings(); return; }
     let on = false; try{ on = !!(N.bubbleOn && N.bubbleOn()); }catch(err){}
@@ -2990,20 +2991,20 @@ document.getElementById('bubbleGo').addEventListener('click', function(e){
 });
 document.getElementById('battGo').addEventListener('click', function(e){
   e.preventDefault();
-  try{ if(window.TamaraNative && window.TamaraNative.askBattery) window.TamaraNative.askBattery(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(err){}
+  try{ if(window.SfdNative && window.SfdNative.askBattery) window.SfdNative.askBattery(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(err){}
 });
 document.getElementById('autoGo').addEventListener('click', function(e){
   e.preventDefault();
-  try{ if(window.TamaraNative && window.TamaraNative.askAutostart) window.TamaraNative.askAutostart(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(err){}
+  try{ if(window.SfdNative && window.SfdNative.askAutostart) window.SfdNative.askAutostart(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(err){}
 });
 document.getElementById('locAllGo').addEventListener('click', function(e){
   e.preventDefault();
-  try{ location.href = 'tamara://settings/app'; }catch(err){}
+  try{ location.href = 'sfd://settings/app'; }catch(err){}
 });
 function renderCrash(){
   var box = document.getElementById('crashBox'); if(!box) return;
   try{
-    var N = window.TamaraNative;
+    var N = window.SfdNative;
     var log = (N && N.lastCrash) ? String(N.lastCrash() || '') : '';
     if(log){
       box.style.display = '';
@@ -3014,11 +3015,11 @@ function renderCrash(){
 }
 document.getElementById('crashSend').addEventListener('click', function(e){
   e.preventDefault();
-  try{ if(window.TamaraNative && window.TamaraNative.shareCrash) window.TamaraNative.shareCrash(); }catch(err){}
+  try{ if(window.SfdNative && window.SfdNative.shareCrash) window.SfdNative.shareCrash(); }catch(err){}
 });
 document.getElementById('crashClear').addEventListener('click', function(e){
   e.preventDefault();
-  try{ if(window.TamaraNative && window.TamaraNative.clearCrash) window.TamaraNative.clearCrash(); }catch(err){}
+  try{ if(window.SfdNative && window.SfdNative.clearCrash) window.SfdNative.clearCrash(); }catch(err){}
   document.getElementById('crashBox').style.display = 'none';
 });
 document.getElementById('chatSend').addEventListener('click', sendSupport);
@@ -3059,11 +3060,11 @@ function wireSafeBox(){
   document.getElementById('safeFix').addEventListener('click', function(){
     try{ clearSession(); }catch(e){}
     try{ localStorage.removeItem('tamara_boot'); localStorage.removeItem('tamara_safe'); }catch(e){}
-    try{ if(window.TamaraNative && TamaraNative.clearCrash) TamaraNative.clearCrash(); }catch(e){}
+    try{ if(window.SfdNative && SfdNative.clearCrash) SfdNative.clearCrash(); }catch(e){}
     location.reload();
   });
   document.getElementById('safeSend').addEventListener('click', function(){
-    try{ if(window.TamaraNative && TamaraNative.shareCrash) TamaraNative.shareCrash(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(e){}
+    try{ if(window.SfdNative && SfdNative.shareCrash) SfdNative.shareCrash(); else alert('ده بيشتغل في تطبيق الأندرويد بس.'); }catch(e){}
   });
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireSafeBox); else wireSafeBox();
