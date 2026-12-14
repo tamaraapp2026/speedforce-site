@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="../brand/icon-sfd.svg">
 <title>SFD Shop · تطبيق المطاعم والمحلات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -179,8 +180,8 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
   header .nm{max-width:24vw}
 }
 </style>
-<link rel="stylesheet" href="../theme/sfd-tokens.css?v=21">
-<link rel="stylesheet" href="../theme/app-theme.css?v=21">
+<link rel="stylesheet" href="../theme/sfd-tokens.css?v=22">
+<link rel="stylesheet" href="../theme/app-theme.css?v=22">
 </head>
 <body data-app="shop">
 <div id="invoice" dir="rtl"></div>
@@ -338,7 +339,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-14.21';
+const SHOP_BUILD = '2026-12-15.22';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
