@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 61,
-    "versionName": "1.58",
-    "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Driver-1.58-vc61.apk",
+    "versionCode": 62,
+    "versionName": "1.59",
+    "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Driver-1.59-vc62.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-12T15:14:48+02:00",
-    "md5": "be3bf24bb9c8e2f05efa791dae210d6f",
-    "bytes": 4024635,
-    "notes": "إصلاح توقف تحديث الموقع لو الجلسة انتهت"
+    "publishedAt": "2026-12-14T20:40:12+02:00",
+    "md5": "fdf07713fc741477081b030069c5a1c9",
+    "bytes": 4056581,
+    "notes": "صوت إشعار أوضح وأطول + قناة طلبات جديدة + اختبار إشعار فوق شاشة القفل"
   },
   "dash": {
     "build": "2026-12-11.44",
