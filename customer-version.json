@@ -1,11 +1,11 @@
 {
   "app": "customer",
-  "versionCode": 7,
-  "versionName": "1.6",
-  "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Customer-1.6-vc7.apk",
+  "versionCode": 9,
+  "versionName": "2.1",
+  "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Customer-2.1-vc9.apk",
   "minVersionCode": 1,
-  "publishedAt": "2026-12-11T20:48:00+02:00",
-  "md5": "ca9a9a932777b9b7a4beefa392cd2378",
-  "bytes": 4176879,
-  "notes": "تقوية أمان جسر البصمة: WebMessageListener بمصدر محدد وmain frame فقط + منع التنقل خارج نطاقنا"
+  "publishedAt": "2026-12-15T00:12:00+02:00",
+  "md5": "9dda6712a155daa38aa66ed157296b78",
+  "bytes": 4313115,
+  "notes": "هوية Speed Force الجديدة: أيقونة SFD، ألوان وخطوط الهوية، رئيسية وصفحة محل وسلة وتتبّع بشكل جديد"
 }
