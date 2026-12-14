@@ -119,7 +119,7 @@ h2.sec small{font-size:12px;color:var(--muted);font-weight:600}
 #shopScreen .hd{background:var(--dark);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 16px}
 #shopScreen .hd .row{display:flex;align-items:center;gap:12px}
 #shopScreen .hd .back{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex:none}
-#shopScreen .hd .back svg{width:19px;height:19px;stroke:#fff}
+#shopScreen .hd .back svg{width:19px;height:19px;stroke:#0B1A17}
 #shopScreen .hd .nm{font-size:17px;font-weight:800}
 #shopScreen .hd .sub{font-size:11.5px;color:#93A8A2;font-weight:600;margin-top:2px}
 #shopScreen .body{flex:1;overflow-y:auto;padding:14px 16px 120px}
@@ -380,9 +380,8 @@ h2.sec small{font-size:12px;font-weight:700;color:#A0998C}
 #shopScreen .hero .boltbg{position:absolute;width:150%;height:150%;opacity:.10;fill:#fff;transform:rotate(-10deg);top:-20%}
 #shopScreen .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(9,22,19,.86) 6%,rgba(9,22,19,.18) 60%,rgba(9,22,19,.32))}
 #shopScreen .hd .bar{position:absolute;top:calc(10px + env(safe-area-inset-top));inset-inline:14px;display:flex;gap:10px;z-index:3}
-#shopScreen .hd .back{width:42px;height:42px;border-radius:15px;background:rgba(9,22,19,.42);backdrop-filter:blur(8px);
-  border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
-#shopScreen .hd .back svg{width:19px;height:19px;stroke:#fff}
+#shopScreen .hd .back{width:42px;height:42px;border-radius:15px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 6px 16px rgba(9,22,19,.14)}
+#shopScreen .hd .back svg{width:19px;height:19px;stroke:#0B1A17}
 #shopScreen .hd .head{position:relative;z-index:2;padding:0 18px 16px;color:#fff}
 #shopScreen .hd .nm{font-size:21px;font-weight:900;letter-spacing:-.2px}
 #shopScreen .hd .chipsrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
@@ -595,7 +594,8 @@ header.top{background:var(--cream);border-radius:0;box-shadow:none;padding:calc(
 #shopScreen .hero:after{background:linear-gradient(to top,rgba(9,22,19,.10),rgba(9,22,19,0) 55%)}
 #shopScreen .sheet-top{margin-top:-26px;background:var(--paper);border-radius:26px 26px 0 0;position:relative;z-index:4;padding:16px 16px 0}
 #shopScreen .hd .nm{color:var(--ink);font-size:20px}
-#shopScreen .hd .chipsrow span{background:#F2EDE1;color:#5C5A54;border:0}
+#shopScreen .hd .chipsrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#shopScreen .hd .chipsrow span{background:#F2EDE1;color:#5C5A54;border:0;font-size:11px}
 #shopScreen .hd .head{position:relative;z-index:5;padding:0;color:var(--ink)}
 #shopScreen .body{background:var(--paper);padding:0 16px 130px}
 .shopmeta{display:flex;align-items:center;gap:0;background:#F7F3EA;border-radius:16px;padding:10px 0;margin:12px 0 4px}
@@ -605,7 +605,7 @@ header.top{background:var(--cream);border-radius:0;box-shadow:none;padding:calc(
 .item{border-radius:18px;padding:9px;gap:11px;margin-bottom:9px}
 .item .ith{width:74px;height:74px;border-radius:16px}
 .item .ith .plate{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(9,22,19,.10)}
-.item .ith .plate svg{width:30px;height:30px;stroke:none}
+.item .ith .plate svg{width:30px;height:30px}
 .item .nm{font-size:14px}
 .item .pr{font-size:15px;font-weight:900}
 .item .pr s{font-size:10.5px;color:#A0998C;font-weight:600;margin-inline-start:6px}
@@ -677,14 +677,14 @@ header.top{background:var(--cream);border-radius:0;box-shadow:none;padding:calc(
 #trackSheet .pf .btn{width:100%;border-radius:0;min-height:0;padding:14px;font-size:13px;background:var(--paper);color:#5C5A54;box-shadow:none;border-top:1px solid var(--line2)}
 .trkmap{position:relative;height:46vh;min-height:300px;background:#EDE7D9}
 .trkmap #trkMap{position:absolute;inset:0}
-.trkmap .badge{position:absolute;bottom:10px;inset-inline-start:12px;background:rgba(9,22,19,.5);color:#fff;font-size:9.5px;
+.trkmap .badge{position:absolute;bottom:26px;inset-inline-start:12px;background:rgba(9,22,19,.5);color:#fff;font-size:9.5px;
   font-weight:700;padding:4px 9px;border-radius:8px;backdrop-filter:blur(4px);z-index:500}
 .trkmap .top{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline:12px;display:flex;gap:8px;z-index:600}
 .trkmap .top .btn2{width:42px;height:42px;border-radius:14px;background:#fff;box-shadow:0 6px 16px rgba(9,22,19,.16);
   display:grid;place-items:center;border:0}
 .trkmap .top .btn2 svg{width:19px;height:19px;stroke:var(--ink)}
 .trkmap .top .sp{flex:1}
-.trkpanel{margin-top:-24px;position:relative;z-index:5;background:var(--cream);border-radius:26px 26px 0 0;padding:18px 16px 90px;box-shadow:0 -8px 30px rgba(9,22,19,.10)}
+.trkpanel{margin-top:-18px;padding-top:22px;position:relative;z-index:5;background:var(--cream);border-radius:26px 26px 0 0;padding:18px 16px 90px;box-shadow:0 -8px 30px rgba(9,22,19,.10)}
 .trkpanel .h1{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
 .trkpanel .h1 h3{margin:0;font-size:20px;font-weight:900;flex:1}
 .trkpanel .eta{background:#0B1A17;color:#fff;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px;flex:none}
