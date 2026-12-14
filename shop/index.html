@@ -180,8 +180,8 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
   header .nm{max-width:24vw}
 }
 </style>
-<link rel="stylesheet" href="../theme/sfd-tokens.css?v=22">
-<link rel="stylesheet" href="../theme/app-theme.css?v=22">
+<link rel="stylesheet" href="../theme/sfd-tokens.css?v=23">
+<link rel="stylesheet" href="../theme/app-theme.css?v=23">
 </head>
 <body data-app="shop">
 <div id="invoice" dir="rtl"></div>
@@ -240,7 +240,7 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
       <div id="itemsList"></div>
       <div class="hint2">الأصناف دي هي نفسها اللي بتظهر في «+ طلب» وفي البورد، فأي تعديل هنا بيظهر هناك على طول. «إيقاف مؤقت» بيشيل الصنف من قائمة الطلب من غير ما يتمسح.</div>
     </div>
-    <footer>Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026<span id="ver" style="display:block;font-size:10px;color:#B9C0BC;margin-top:2px"></span></footer>
+    <footer><span dir="ltr" style="display:block;unicode-bidi:isolate;line-height:1.7">© 2026 Mr. Bassem Reda. All rights reserved.<br>Developed by Mr. Bassem Reda</span><span id="ver" style="display:block;font-size:10px;color:#B9C0BC;margin-top:2px"></span></footer>
   </div>
 </div>
 
@@ -339,7 +339,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.22';
+const SHOP_BUILD = '2026-12-15.23';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
