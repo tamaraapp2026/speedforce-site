@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--ink:#0B0B0B;--line:#E9E9EA;--muted:#777;--bg:#F5F5F6;--ok:#0E9F6E;--warn:#B45309;--bad:#C81E1E;--info:#1D4ED8;--brand:#A15C00;--r:16px}
+:root{--ink:#091613;--line:#E5DCCC;--muted:#6C7772;--bg:#F3ECDF;--ok:#12B76A;--warn:#8A5A00;--bad:#E81E18;--info:#1E6BFF;--brand:#8A5A00;--r:16px}
 *{box-sizing:border-box}
 body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
@@ -25,7 +25,7 @@ input,select,textarea{font-family:inherit;font-size:14px}
 #login .wm{font-weight:700;font-size:32px;letter-spacing:6px}
 #login .sub{font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:600;margin-top:6px}
 #login .rule{width:44px;height:2px;background:var(--ink);margin:16px auto 26px}
-#login input{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:#FAFAFA;outline:none}
+#login input{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;background:#FBF7EE;outline:none}
 #login input:focus{border-color:var(--ink);background:#fff}
 #login .btn{margin-top:12px;width:100%}
 .err{color:var(--bad);font-size:13px;font-weight:600;margin-top:10px;min-height:18px}
@@ -39,11 +39,11 @@ header .live{font-size:11.5px;font-weight:700;color:var(--ok);display:flex;align
 header .live i{width:7px;height:7px;background:var(--ok);border-radius:50%;display:block;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35}}
 .wrap{padding:18px 22px 30px;max-width:1500px;margin:0 auto}
-.foot{text-align:center;color:#9A9A9A;font-size:11.5px;margin:26px 0 4px;letter-spacing:.3px}
+.foot{text-align:center;color:#97A09B;font-size:11.5px;margin:26px 0 4px;letter-spacing:.3px}
 .foot span{unicode-bidi:isolate;display:inline-block}
 .btn.spin svg{animation:tmspin .85s linear infinite}
 @keyframes tmspin{to{transform:rotate(360deg)}}
-#dtoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);background:#0B0B0B;color:#fff;font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:9000}
+#dtoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);background:#091613;color:#fff;font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:9000}
 #dtoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px 17px}
@@ -64,22 +64,22 @@ header .live i{width:7px;height:7px;background:var(--ok);border-radius:50%;displ
 .btn.outline{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
 .btn.blue{background:var(--info);color:#fff;border:1.5px solid var(--info)}
 .btn.green{background:var(--ok);color:#fff;border:1.5px solid var(--ok)}
-.btn:disabled{background:#D8D8D8!important;color:#8A8A8A!important;border-color:#D8D8D8!important}
+.btn:disabled{background:#DED8CA!important;color:#6C7772!important;border-color:#DED8CA!important}
 .btn.danger{background:var(--bad);color:#fff;border:1.5px solid var(--bad)}
 .filters{display:flex;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .filters button{white-space:nowrap;font-size:12px;font-weight:700;padding:7px 12px;border-radius:100px;border:1.5px solid var(--line);color:#555;background:#fff}
 .filters button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .olist{max-height:calc(100vh - 300px);overflow-y:auto}
-.orow{padding:13px 16px;border-bottom:1px solid #F2F2F3;display:flex;gap:12px;align-items:flex-start}
-.orow:hover{background:#FCFCFC}
+.orow{padding:13px 16px;border-bottom:1px solid #F1EADC;display:flex;gap:12px;align-items:flex-start}
+.orow:hover{background:#FCF9F2}
 .orow .main{flex:1;min-width:0}
 .orow .r1{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .orow .code{font-size:11.5px;font-weight:700;color:var(--muted)}
 .orow .nm{font-size:14px;font-weight:700}
 .orow .ad{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.55}
-.mt3{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:11.5px;color:#777}
+.mt3{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:7px;font-size:11.5px;color:#6C7772}
 .mt3>div{display:inline-flex;gap:6px;align-items:baseline}
-.mt3 b{color:#0B0B0B}
+.mt3 b{color:#091613}
 .mt3 .t b{font-size:12.5px}
 .mt3 .d{flex-basis:100%;color:#555}
 .orow .mt{font-size:11.5px;color:#444;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
@@ -87,20 +87,20 @@ header .live i{width:7px;height:7px;background:var(--ok);border-radius:50%;displ
 .acts2{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .acts2 .sel{max-width:170px}
 .orow{padding-bottom:14px}
-.chip{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:100px;background:#F2F2F2;color:#555;white-space:nowrap}
-.chip.new{background:#EEF2FF;color:var(--info)}
-.chip.accepted{background:#FFF7ED;color:var(--warn)}
-.chip.picked{background:#F5F3FF;color:#6D28D9}
-.chip.delivered{background:#ECFDF5;color:var(--ok)}
-.chip.rejected{background:#FEF2F2;color:var(--bad)}
+.chip{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:100px;background:#EDE6D8;color:#555;white-space:nowrap}
+.chip.new{background:#E8F0FF;color:var(--info)}
+.chip.accepted{background:#FFF6D6;color:var(--warn)}
+.chip.picked{background:#E8F0FF;color:#1E6BFF}
+.chip.delivered{background:#E7F8F0;color:var(--ok)}
+.chip.rejected{background:#FDE9E7;color:var(--bad)}
 select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid var(--line);border-radius:9px;background:#fff;max-width:150px}
-#map{height:430px;width:100%;background:#EDEDED}
-.drow{display:flex;align-items:center;gap:11px;padding:12px 16px;border-bottom:1px solid #F2F2F3}
+#map{height:430px;width:100%;background:#EDE6D8}
+.drow{display:flex;align-items:center;gap:11px;padding:12px 16px;border-bottom:1px solid #F1EADC}
 .drow .av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 auto}
 .drow .main{flex:1;min-width:0}
 .drow .nm{font-size:13.5px;font-weight:700}
 .drow .st{font-size:11px;color:var(--muted);margin-top:2px}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#C4C4C4;margin-inline-end:5px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#B9C0BC;margin-inline-end:5px}
 .dot.on{background:var(--ok)}
 .drow .w{font-size:12.5px;font-weight:700;white-space:nowrap}
 .drow .w small{display:block;font-size:10px;color:var(--muted);font-weight:600}
@@ -133,9 +133,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .sheet.wide .sb{padding:8px 12px 12px}
 .sheet.wide .sh{padding:12px 16px 0}
 .pc{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.pc>summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:12px;font-weight:700;color:#6B6B6B;background:#FAFAFA}
+.pc>summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:12px;font-weight:700;color:#6C7772;background:#FBF7EE}
 .pc>summary::-webkit-details-marker{display:none}
-.pc[open]>summary{background:#F2F2F3;color:var(--ink)}
+.pc[open]>summary{background:#F1EADC;color:var(--ink)}
 .pc .pcb{padding:8px 10px}
 .pgrid .col{gap:8px}
 .docThumb{width:100%;height:62px;object-fit:cover;border-radius:8px;cursor:pointer}
@@ -149,7 +149,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .sheet .sb{padding:16px 20px 20px}
 .f{margin-bottom:12px}
 .f label{display:block;font-size:12px;font-weight:700;color:#333;margin-bottom:6px}
-.f input,.f textarea,.f select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA;outline:none}
+.f input,.f textarea,.f select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE;outline:none}
 .f input:focus,.f textarea:focus,.f select:focus{border-color:var(--ink);background:#fff}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6}
@@ -158,83 +158,83 @@ html,body{max-width:100%;overflow-x:hidden}
 .leaflet-popup-content{font-family:Cairo,sans-serif;font-size:12.5px;direction:rtl;margin:10px 12px}
 .leaflet-popup-content b{font-size:13px}
 .pin-driver{background:var(--ink);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:11px;font-weight:700;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.pin-driver.off{background:#9A9A9A}
+.pin-driver.off{background:#97A09B}
 @media(max-width:1050px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 .tabsbar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.tb{padding:9px 15px;border-radius:11px;font-size:12.5px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:#5A5A5A}
-.tb.on{background:#0B0B0B;color:#fff;border-color:#0B0B0B}
-.badge{display:inline-block;min-width:18px;padding:1px 5px;border-radius:9px;background:#C81E1E;color:#fff;font-size:10.5px;margin-inline-start:5px}
-.alertbar{background:#FDECEC;border:1px solid #F5C2C2;color:#9B1C1C;border-radius:13px;padding:11px 14px;margin-bottom:14px;font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap}
+.tb{padding:9px 15px;border-radius:11px;font-size:12.5px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:#4A5551}
+.tb.on{background:#091613;color:#fff;border-color:#091613}
+.badge{display:inline-block;min-width:18px;padding:1px 5px;border-radius:9px;background:#E81E18;color:#fff;font-size:10.5px;margin-inline-start:5px}
+.alertbar{background:#FDE9E7;border:1px solid #F7CFCB;color:#8A1510;border-radius:13px;padding:11px 14px;margin-bottom:14px;font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap}
 .chatbox{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0}
 .chatIn{display:flex;gap:8px;margin-top:8px}
-.chatIn input{flex:1;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA;outline:none}
+.chatIn input{flex:1;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE;outline:none}
 .bub{max-width:80%;padding:9px 13px;border-radius:13px;font-size:13px;line-height:1.7;word-break:break-word}
-.bub.me{align-self:flex-start;background:#0B0B0B;color:#fff;border-bottom-right-radius:4px}
-.bub.them{align-self:flex-end;background:#F5F5F6;border-bottom-left-radius:4px}
+.bub.me{align-self:flex-start;background:#091613;color:#fff;border-bottom-right-radius:4px}
+.bub.them{align-self:flex-end;background:#F3ECDF;border-bottom-left-radius:4px}
 .bub .t{font-size:10px;opacity:.6;margin-top:4px}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
-.tbl th{text-align:right;color:#8A8A8A;font-weight:700;font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tbl td{white-space:normal;padding:11px 10px;border-bottom:1px solid #F2F2F3;vertical-align:middle}
+.tbl th{text-align:right;color:#6C7772;font-weight:700;font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{white-space:normal;padding:11px 10px;border-bottom:1px solid #F1EADC;vertical-align:middle}
 .tbl tbody tr{cursor:pointer}
-.tbl tbody tr:hover{background:#FAFAFA}
+.tbl tbody tr:hover{background:#FBF7EE}
 
 /* ================= SFD Design System v1 (dashboard) ================= */
 :root{
-  --ink:#111110; --ink2:#3D3B37; --line:#EAE7E1; --line-strong:#DAD5CB;
-  --muted:#7A756C; --bg:#F7F6F3; --card:#FFFFFF; --soft:#FBFBFA;
-  --ok:#0E9F6E; --warn:#B45309; --bad:#C81E1E; --info:#1D4ED8;
-  --brand:#B8860B; --gold:#C9A227; --gold2:#B8860B; --gold-soft:#FBF3DC;
+  --ink:#091613; --ink2:#3D3B37; --line:#E5DCCC; --line-strong:#DED8CA;
+  --muted:#6C7772; --bg:#F7F1E6; --card:#FFFFFF; --soft:#FAF5EA;
+  --ok:#12B76A; --warn:#8A5A00; --bad:#E81E18; --info:#1E6BFF;
+  --brand:#FF9400; --gold:#FFCD0A; --gold2:#FF9400; --gold-soft:#FBF3DC;
   --r:20px; --r-sm:10px; --r-md:14px; --r-lg:20px; --r-pill:999px;
   --sh-sm:0 1px 2px rgba(17,17,16,.06); --sh-md:0 8px 24px rgba(17,17,16,.08); --sh-lg:0 20px 48px rgba(17,17,16,.14);
 }
 body{background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(180deg,#0B0B0B,#171512);color:#fff;height:64px;padding:0 22px;box-shadow:var(--sh-md);border-bottom:0}
+header{background:linear-gradient(180deg,#091613,#111D1A);color:#fff;height:64px;padding:0 22px;box-shadow:var(--sh-md);border-bottom:0}
 header .wm{color:#fff;letter-spacing:5px;font-size:16px;font-weight:800}
-header .tag{color:#B7B1A4;border-inline-start:1px solid rgba(255,255,255,.15);padding-inline-start:14px;font-size:11px;font-weight:700}
+header .tag{color:#B9C0BC;border-inline-start:1px solid rgba(255,255,255,.15);padding-inline-start:14px;font-size:11px;font-weight:700}
 header .live{color:#CFC9BC}
 header #whoTxt{color:#CFC9BC}
-header .btn.ghost{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#F1EDE4;border-radius:10px}
+header .btn.ghost{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#F1EADC;border-radius:10px}
 header .btn.ghost:hover{background:rgba(255,255,255,.16)}
-#langBtn{background:linear-gradient(180deg,var(--gold),var(--gold2))!important;color:#1B1508!important;border:0!important;font-weight:800}
+#langBtn{background:linear-gradient(180deg,var(--gold),var(--gold2))!important;color:#1A2926!important;border:0!important;font-weight:800}
 .tabsbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tb{background:var(--card);border:1px solid var(--line);color:var(--ink2);border-radius:var(--r-pill);padding:9px 15px;font-size:12.5px;font-weight:800}
-.tb.on{background:#0B0B0B;color:#fff;border-color:#0B0B0B}
-.tb .badge{background:#F1F1F2;color:#0B0B0B;border:1px solid rgba(0,0,0,.16);border-radius:99px;padding:1px 8px;font-size:12.5px;font-weight:800;min-width:22px;text-align:center}
-.tb.on .badge{background:#fff;color:#0B0B0B;border-color:transparent}
+.tb.on{background:#091613;color:#fff;border-color:#091613}
+.tb .badge{background:#F1EADC;color:#091613;border:1px solid rgba(0,0,0,.16);border-radius:99px;padding:1px 8px;font-size:12.5px;font-weight:800;min-width:22px;text-align:center}
+.tb.on .badge{background:#fff;color:#091613;border-color:transparent}
 .stats{gap:14px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:16px}
 .stat .k{color:var(--muted);font-size:11.5px;font-weight:800}
 .stat .v{font-size:27px;font-weight:800;margin-top:8px}
 .stat .v small{color:var(--muted);font-size:12px}
-.stat.dark{background:linear-gradient(160deg,#0B0B0B,#221E17);border-color:#221E17;color:#fff;box-shadow:var(--sh-md)}
-.stat.dark .k{color:#B9B3A6}
-.stat.dark .v{color:#E0BE55}
-.stat.dark .v small{color:#B9B3A6}
+.stat.dark{background:linear-gradient(160deg,#091613,#1A2926);border-color:#1A2926;color:#fff;box-shadow:var(--sh-md)}
+.stat.dark .k{color:#B9C0BC}
+.stat.dark .v{color:#FFCD0A}
+.stat.dark .v small{color:#B9C0BC}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm)}
 .panel .ph{border-bottom:1px solid var(--line);padding:14px 16px}
 .panel .ph h3{font-size:14.5px;font-weight:800}
 .filters{padding:12px 16px;border-bottom:1px solid var(--line);gap:8px}
 .filters button{background:var(--soft);border:1px solid var(--line);color:var(--ink2);border-radius:var(--r-pill);font-size:11.5px;font-weight:800;padding:6px 12px}
-.filters button.on{background:#0B0B0B;border-color:#0B0B0B;color:#fff}
+.filters button.on{background:#091613;border-color:#091613;color:#fff}
 .orow{border-bottom:1px solid var(--line);padding:14px 16px}
 .orow:hover{background:var(--soft)}
 .orow .code{font-size:13px;font-weight:800;color:var(--ink)}
 .orow .nm{font-weight:800;color:var(--ink)}
 .orow .ad{color:var(--muted);font-size:11.5px}
 .chip{border-radius:var(--r-pill);font-weight:800;font-size:11px;padding:5px 10px}
-.chip.new{background:#E9EEFD;color:#1D4ED8}
-.chip.accepted{background:#FDF1E3;color:#B45309}
-.chip.picked{background:var(--gold-soft);color:#8A6A12}
-.chip.delivered{background:#E7F6EF;color:#0E9F6E}
-.chip.rejected{background:#FCEBEB;color:#C81E1E}
+.chip.new{background:#E8F0FF;color:#1E6BFF}
+.chip.accepted{background:#FFF6D6;color:#8A5A00}
+.chip.picked{background:var(--gold-soft);color:#8A5A00}
+.chip.delivered{background:#E7F8F0;color:#12B76A}
+.chip.rejected{background:#FDE9E7;color:#E81E18}
 .btn{border-radius:var(--r-md);font-weight:800;font-size:13px;padding:10px 16px}
 .btn.sm{padding:8px 13px;font-size:12px}
-.btn.primary{background:#0B0B0B;color:#fff}
+.btn.primary{background:#091613;color:#fff}
 .btn.ghost{background:var(--card);border:1px solid var(--line-strong);color:var(--ink2)}
 .btn.outline{background:transparent;border:1px solid var(--line-strong);color:var(--ink2)}
-.btn.blue{background:#1D4ED8;color:#fff}
-.btn.green{background:#0E9F6E;color:#fff}
-.btn.danger{background:#C81E1E;color:#fff}
+.btn.blue{background:#1E6BFF;color:#fff}
+.btn.green{background:#12B76A;color:#fff}
+.btn.danger{background:#E81E18;color:#fff}
 .f input,.f textarea,.f select,#login input{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--soft);color:var(--ink);font-size:13px;padding:11px 13px}
 .f input:focus,.f textarea:focus,.f select:focus,#login input:focus{border-color:var(--gold);background:var(--card);box-shadow:0 0 0 4px rgba(201,162,39,.14);outline:0}
 .f label{font-size:12px;font-weight:800;color:var(--ink2)}
@@ -250,18 +250,18 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
 .drow .av{background:var(--soft);color:var(--ink2);border-radius:12px}
 .drow .nm{font-weight:800}
 .dot.on{background:var(--ok)}
-.alertbar{background:#FCEBEB;border:1px solid #F6D2D2;color:#C81E1E;border-radius:var(--r-md);font-size:12.5px;font-weight:700}
-.bub.me{background:#0B0B0B;color:#fff;border-radius:14px}
+.alertbar{background:#FDE9E7;border:1px solid #F7CFCB;color:#E81E18;border-radius:var(--r-md);font-size:12.5px;font-weight:700}
+.bub.me{background:#091613;color:#fff;border-radius:14px}
 .bub.them{background:var(--card);border:1px solid var(--line);border-radius:14px}
 .chatIn input{border:1.5px solid var(--line-strong);border-radius:12px;background:var(--card)}
-.err{background:#FCEBEB;color:#C81E1E;border-radius:var(--r-md);font-size:12.5px;font-weight:700;padding:11px 13px}
+.err{background:#FDE9E7;color:#E81E18;border-radius:var(--r-md);font-size:12.5px;font-weight:700;padding:11px 13px}
 .err:empty{display:none}
 /* login: split hero */
 #login{background:var(--bg);display:grid;grid-template-columns:1.05fr .95fr;min-height:100vh;width:100%;padding:0;place-items:stretch}
-#login .hero{position:relative;background:linear-gradient(160deg,#0B0B0B 0%,#1B1813 60%,#2A2318 100%);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+#login .hero{position:relative;background:linear-gradient(160deg,#091613 0%,#111D1A 60%,#1A2926 100%);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 #login .hero:after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;left:-160px;bottom:-200px;background:radial-gradient(circle,rgba(201,162,39,.22),transparent 65%)}
 #login .hero .lg{display:flex;align-items:center;gap:12px}
-#login .hero .sq{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,var(--gold),var(--gold2));color:#1B1508;font-weight:800;font-size:20px}
+#login .hero .sq{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,var(--gold),var(--gold2));color:#1A2926;font-weight:800;font-size:20px}
 #login .hero h1{font-size:36px;line-height:1.28;margin:0 0 14px;font-weight:800}
 #login .hero h1 em{font-style:normal;color:#FF9400}
 #login .brandLogin{display:block;margin:0 auto 10px}
@@ -269,9 +269,9 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
 header .brandWide{display:block;flex:none}
 header .brandNarrow{display:none;flex:none}
 @media (max-width:900px){header .brandWide{display:none}header .brandNarrow{display:block}}
-#login .hero p{color:#B9B3A6;font-size:14px;line-height:1.9;max-width:420px;margin:0}
+#login .hero p{color:#B9C0BC;font-size:14px;line-height:1.9;max-width:420px;margin:0}
 #login .hero .feat{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-#login .hero .feat span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;color:#E8E3D8}
+#login .hero .feat span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;color:#F1EADC}
 #login .box{background:transparent;box-shadow:none;border:0;padding:0 24px;width:100%;max-width:400px;margin:auto;align-self:center;justify-self:center}
 #login .wm{font-size:22px;font-weight:800;letter-spacing:1px;color:var(--ink);text-align:start}
 #login .sub{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:1px;text-align:start;margin-top:4px}
@@ -292,8 +292,8 @@ header .brandNarrow{display:none;flex:none}
   .tabsbar .tb{padding:8px 12px;font-size:12px}
 }
 </style>
-<link rel="stylesheet" href="../theme/sfd-tokens.css?v=44">
-<link rel="stylesheet" href="../theme/app-theme.css?v=44">
+<link rel="stylesheet" href="../theme/sfd-tokens.css?v=45">
+<link rel="stylesheet" href="../theme/app-theme.css?v=45">
 </head>
 <body data-app="dashboard">
 
@@ -305,7 +305,7 @@ header .brandNarrow{display:none;flex:none}
       <p>متابعة لحظية للطلبات، الخريطة، الشفتات، المحافظ وتسويات الإدارة — بنفس بيانات التطبيق.</p>
       <div class="feat"><span>تحديث لحظي</span><span>خريطة المندوبين</span><span>سجل عمليات</span><span>صلاحيات موظفين</span></div>
     </div>
-    <div style="font-size:11px;color:#8A8375;direction:ltr;unicode-bidi:isolate">Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026</div>
+    <div style="font-size:11px;color:#6C7772;direction:ltr;unicode-bidi:isolate">Developed by Mr. Bassem Reda · COPYRIGHTS RESERVED © 2026</div>
   </div>
   <div class="box">
     <img class="brandLogin" src="../brand/speedforce-logo-color.svg" alt="Speed Force Delivery" height="42">
@@ -313,10 +313,10 @@ header .brandNarrow{display:none;flex:none}
     <div class="rule"></div>
     <input id="lu" type="tel" inputmode="tel" placeholder="رقم الموبايل" style="margin-bottom:10px">
     <input id="pw" type="password" placeholder="كلمة السر">
-    <label style="display:flex;align-items:center;gap:9px;margin:12px 2px 2px;font-size:13px;font-weight:600;color:#334155"><input id="keep" type="checkbox" checked style="width:18px;height:18px;accent-color:#0E7A3D;margin:0"><span>البقاء متصلاً</span></label>
+    <label style="display:flex;align-items:center;gap:9px;margin:12px 2px 2px;font-size:13px;font-weight:600;color:#3D4A46"><input id="keep" type="checkbox" checked style="width:18px;height:18px;accent-color:#0B7A46;margin:0"><span>البقاء متصلاً</span></label>
     <button class="btn primary" id="loginBtn">دخول</button>
     <div class="err" id="loginErr"></div>
-    <div style="font-size:11px;color:#9A9A9A;margin-top:16px;line-height:1.7">الأدمن: رقم الإدارة وكلمة السر<br>الموظف: الرقم وكلمة السر التي أنشأها الأدمن</div>
+    <div style="font-size:11px;color:#97A09B;margin-top:16px;line-height:1.7">الأدمن: رقم الإدارة وكلمة السر<br>الموظف: الرقم وكلمة السر التي أنشأها الأدمن</div>
   </div>
 </div>
 
@@ -326,9 +326,9 @@ header .brandNarrow{display:none;flex:none}
     <img class="brandNarrow" src="../brand/sfd-compact-color.svg" alt="SFD" height="40">
     <div class="tag">لوحة التحكم</div>
     <div class="sp"></div>
-    <div id="clockTop" style="font-size:11.5px;color:#8A8A8A;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap"></div>
-    <span id="verTag" style="font-size:10.5px;color:#9A9A9A;font-weight:700;white-space:nowrap" title="نسخة اللوحة الحالية"></span>
-    <button class="btn ghost sm hide" id="updBtn" style="background:#0B0B0B;color:#fff">تحديث متاح</button>
+    <div id="clockTop" style="font-size:11.5px;color:#6C7772;font-weight:600;display:flex;gap:6px;align-items:center;white-space:nowrap"></div>
+    <span id="verTag" style="font-size:10.5px;color:#97A09B;font-weight:700;white-space:nowrap" title="نسخة اللوحة الحالية"></span>
+    <button class="btn ghost sm hide" id="updBtn" style="background:#091613;color:#fff">تحديث متاح</button>
     <button class="btn ghost sm" id="refBtn" title="تحديث البيانات" style="padding:5px 9px">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3.5v5.5h-5.5"/></svg>
     </button>
@@ -336,7 +336,7 @@ header .brandNarrow{display:none;flex:none}
     <div class="live"><i></i><span id="liveTxt">متصل</span></div>
     <button class="btn ghost sm" id="langBtn" title="Switch to English">English</button>
     <button class="btn ghost sm" id="sndBtn" title="صوت التنبيهات">🔔 الصوت مفعّل</button>
-    <div id="whoTxt" style="font-size:12px;color:#8A8A8A;font-weight:600;margin-inline-end:10px"></div>
+    <div id="whoTxt" style="font-size:12px;color:#6C7772;font-weight:600;margin-inline-end:10px"></div>
     <button class="btn ghost sm" id="logoutBtn">خروج</button>
   </header>
   <div class="wrap">
@@ -506,7 +506,7 @@ header .brandNarrow{display:none;flex:none}
           <button data-shopkind="shop">محلات</button>
         </div>
         <div id="shopList"></div>
-        <div class="hint" style="margin-top:10px">لكل مطعم أو محل حساب دخول خاص به (رقم موبايل وكلمة سر) يدخل به إلى تطبيق المطاعم والمحلات، ولا يرى إلا طلباته هو. <a href="../shop/" target="_blank" style="color:#1D4ED8;font-weight:700">افتح تطبيق المطاعم والمحلات</a></div>
+        <div class="hint" style="margin-top:10px">لكل مطعم أو محل حساب دخول خاص به (رقم موبايل وكلمة سر) يدخل به إلى تطبيق المطاعم والمحلات، ولا يرى إلا طلباته هو. <a href="../shop/" target="_blank" style="color:#1E6BFF;font-weight:700">افتح تطبيق المطاعم والمحلات</a></div>
       </div>
     </div>
 
@@ -810,10 +810,10 @@ function shiftChip(sh){
   if(sh.state === 'break') return ' · <b>استراحة</b>';
   if(sh.state === 'ended') return ' · <b>انتهى الشفت</b>';
   if(sh.state === 'on') return ' · على الشفت';
-  if(sh.state === 'late') return ' · <span style="color:#C0392B;font-weight:700">متأخر ' + durTxt(+sh.lateMin || 0) + '</span>';
-  if(sh.state === 'ready') return ' · <span style="color:#A15C00;font-weight:700">جاهز يبدأ</span>';
-  if(sh.state === 'early') return ' · <span style="color:#8A8A8A">لم يبدأ (' + tOf(sh.startAt) + ')</span>';
-  if(sh.state === 'missed') return ' · <span style="color:#C0392B;font-weight:700">ما بدأش</span>';
+  if(sh.state === 'late') return ' · <span style="color:#E81E18;font-weight:700">متأخر ' + durTxt(+sh.lateMin || 0) + '</span>';
+  if(sh.state === 'ready') return ' · <span style="color:#8A5A00;font-weight:700">جاهز يبدأ</span>';
+  if(sh.state === 'early') return ' · <span style="color:#6C7772">لم يبدأ (' + tOf(sh.startAt) + ')</span>';
+  if(sh.state === 'missed') return ' · <span style="color:#E81E18;font-weight:700">ما بدأش</span>';
   return '';
 }
 function lateDrivers(){ return driversArr().filter(function(d){ return d.shift && d.shift.state === 'late'; }); }
@@ -997,12 +997,12 @@ function deleteDriver(id){
   const nm = String(d.name || '');
   openModal(`<div class="sh"><h3>حذف المندوب نهائيًا</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>
   <div class="sb">
-    <div style="border:1.5px solid #F3C6C6;background:#FEF3F2;border-radius:14px;padding:14px">
-      <div style="font-size:11px;font-weight:700;color:#B42318;letter-spacing:.3px">المندوب</div>
-      <div style="font-weight:700;font-size:16px;color:#7A271A;margin-top:2px">${esc(nm)}</div>
-      <div id="delInfo" style="margin-top:10px;font-size:12.5px;color:#7A271A;line-height:1.8">جارٍ حساب اللي هيتحذف…</div>
+    <div style="border:1.5px solid #F3C6C6;background:#FDE9E7;border-radius:14px;padding:14px">
+      <div style="font-size:11px;font-weight:700;color:#C31511;letter-spacing:.3px">المندوب</div>
+      <div style="font-weight:700;font-size:16px;color:#8A1510;margin-top:2px">${esc(nm)}</div>
+      <div id="delInfo" style="margin-top:10px;font-size:12.5px;color:#8A1510;line-height:1.8">جارٍ حساب اللي هيتحذف…</div>
     </div>
-    <div style="margin-top:12px;font-size:12.5px;color:#B42318;font-weight:700">الحذف نهائي — مفيش رجوع ولا استرجاع.</div>
+    <div style="margin-top:12px;font-size:12.5px;color:#C31511;font-weight:700">الحذف نهائي — مفيش رجوع ولا استرجاع.</div>
     <div class="f" style="margin-top:10px"><label>اكتب اسم المندوب للتأكيد</label>
       <input id="delName" autocomplete="off" placeholder="${esc(nm)}">
     </div>
@@ -1186,7 +1186,7 @@ function fileToImg(file, maxW, q){
 }
 function chipPrep(o){
   const ready = !!o.ready;
-  const bg = ready ? '#E7F7EE' : '#FFF4E5', fg = ready ? '#0E7A3D' : '#A15C00';
+  const bg = ready ? '#E7F8F0' : '#FFF6D6', fg = ready ? '#0B7A46' : '#8A5A00';
   return '<span style="display:inline-block;margin-top:7px;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;background:'+bg+';color:'+fg+'">'+prepTxt(o)+'</span>';
 }
 function driversArr(){ return Object.entries(S.drivers).map(([id,d])=>({id,...d})).filter(function(d){ return d.name !== 'مندوب محذوف' && !d.deletedAt && !d.deleted_at; }); }
@@ -1218,7 +1218,7 @@ function render(){
         ${(o.status==='new'||o.status==='accepted')?chipPrep(o):''}
         <div class="nm">${esc(o.customer||'—')}</div>
         <div class="ad">${esc(o.address||'')}</div>
-        ${o.pickup?`<div class="ad" style="color:#0B0B0B">الاستلام: ${esc(o.pickup)}</div>`:''}
+        ${o.pickup?`<div class="ad" style="color:#091613">الاستلام: ${esc(o.pickup)}</div>`:''}
         <div class="mt3">
           <div><span>سعر الأوردر</span><b>${money(o.amount)} ج.م</b></div>
           <div><span>رسوم التوصيل</span><b>${money(o.fee)} ج.م</b></div>
@@ -1235,7 +1235,7 @@ function render(){
         </select>
         ${o.lat?`<button class="btn blue sm" data-near="${o.id}">توزيع أوتوماتيك</button>`:''}
         ${(o.status==='new'||o.status==='accepted')?`<button class="btn ghost sm" data-ready="${o.id}">${o.ready?'إلغاء الجاهزية':'تم التجهيز'}</button>`:''}
-        ${o.status==='held'?`<span class="chip" style="background:#FFF7ED;color:#A15C00">طلب من المطعم</span>`:''}
+        ${o.status==='held'?`<span class="chip" style="background:#FFF6D6;color:#8A5A00">طلب من المطعم</span>`:''}
         ${o.hasPhoto?`<button class="btn ghost sm" data-photo="${o.id}">صورة الأوردر</button>`:''}
         ${isAdmin()?`<button class="btn danger sm" data-del="${o.id}">حذف</button>`:''}
       </div>
@@ -1303,7 +1303,7 @@ function renderMap(){
   const pseen = new Set();
   ordersArr().filter(o => o.pickupLat && o.pickupLng && ['new','accepted','picked'].includes(o.status)).forEach(o => {
     pseen.add(o.id);
-    const ph = `<div style="background:#0B0B0B;color:#fff;border-radius:6px;width:22px;height:22px;display:grid;place-items:center;font-size:11px">س</div>`;
+    const ph = `<div style="background:#091613;color:#fff;border-radius:6px;width:22px;height:22px;display:grid;place-items:center;font-size:11px">س</div>`;
     const picon = L.divIcon({html:ph, className:'', iconSize:[22,22], iconAnchor:[11,11]});
     const ppop = `<b>استلام: ${esc(o.pickup||'')}</b><br>#${esc(o.code)} · ${esc(o.customer)}`;
     if(S.pickMarkers[o.id]) S.pickMarkers[o.id].setLatLng([o.pickupLat,o.pickupLng]).setPopupContent(ppop);
@@ -1314,7 +1314,7 @@ function renderMap(){
   const oseen = new Set();
   ordersArr().filter(o => o.lat && o.lng && ['new','accepted','picked'].includes(o.status)).forEach(o => {
     oseen.add(o.id);
-    const html = `<div style="background:#fff;border:2.5px solid #0B0B0B;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:11px;font-weight:700">${esc((o.code||'').replace('T',''))}</div>`;
+    const html = `<div style="background:#fff;border:2.5px solid #091613;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:11px;font-weight:700">${esc((o.code||'').replace('T',''))}</div>`;
     const icon = L.divIcon({html, className:'', iconSize:[26,26], iconAnchor:[13,13]});
     const popup = `<b>#${esc(o.code)} · ${esc(o.customer)}</b><br>${esc(o.address)}<br>تحصيل ${money(o.amount)} · توصيل ${money(o.fee)}`;
     if(S.orderMarkers[o.id]) S.orderMarkers[o.id].setLatLng([o.lat,o.lng]).setPopupContent(popup);
@@ -1495,13 +1495,13 @@ function renderExtensions(){
   const el = document.getElementById('extPanel'); if(!el) return;
   const arr = S.exts || [];
   if(!arr.length){ el.innerHTML = '<div class="hint" style="margin-bottom:12px">لا توجد طلبات مد شفت أو استراحة في انتظار الموافقة.</div>'; return; }
-  el.innerHTML = '<div style="border:1px solid #FDE3C0;background:#FFF7ED;border-radius:14px;padding:12px 14px;margin-bottom:14px">'
-    + '<div style="font-size:12.5px;font-weight:700;color:#92400E;margin-bottom:8px">طلبات في انتظار الموافقة (' + arNum(arr.length) + ')</div>'
+  el.innerHTML = '<div style="border:1px solid #FFF6D6;background:#FFF6D6;border-radius:14px;padding:12px 14px;margin-bottom:14px">'
+    + '<div style="font-size:12.5px;font-weight:700;color:#8A5A00;margin-bottom:8px">طلبات في انتظار الموافقة (' + arNum(arr.length) + ')</div>'
     + arr.map(function(x){
         const t = new Date(x.requestedAt).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
         const kind = x.kind === 'break' ? ('استراحة ' + arNum(x.minutes) + ' دقيقة') : ('مد شفت ' + arNum(x.minutes) + ' دقيقة');
-        return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #FBE3C2">'
-          + '<div style="flex:1;font-size:12.5px"><b>' + esc(x.name) + '</b> — ' + kind + ' <span style="color:#9A7B4F">(' + t + ')</span></div>'
+        return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #FFF6D6">'
+          + '<div style="flex:1;font-size:12.5px"><b>' + esc(x.name) + '</b> — ' + kind + ' <span style="color:#8A5A00">(' + t + ')</span></div>'
           + '<button class="btn green sm" data-extok="' + x.id + '">موافق</button>'
           + '<button class="btn danger sm" data-extno="' + x.id + '">رفض</button>'
           + '</div>';
@@ -1510,7 +1510,7 @@ function renderExtensions(){
 }
 function stateTxt(st){
   const m = {on:'على الشفت', break:'استراحة', ended:'انتهى', missed:'ما بدأش', ready:'جاهز', late:'متأخر', early:'بدري'};
-  if(!st || st === 'off' || !m[st]) return '<span style="color:#8A8A8A">مفيش شفت</span>';
+  if(!st || st === 'off' || !m[st]) return '<span style="color:#6C7772">مفيش شفت</span>';
   return '<b>' + m[st] + '</b>';
 }
 function reqBadge(){
@@ -1544,7 +1544,7 @@ function renderShifts(){
       const live = ['on','break','late','ready','early'].indexOf(st) >= 0;
       return '<tr style="cursor:default"><td><b>'+esc(d.name)+'</b></td>' + DAYN.map(function(_, i){
         const x = mine[i];
-        return '<td style="text-align:center;cursor:pointer" data-shift="'+d.id+'|'+i+'">' + (x ? ('<b dir="ltr">'+hm(x.start)+' – '+hm(x.end)+'</b>') : '<span style="color:#C4C4C4">—</span>') + '</td>';
+        return '<td style="text-align:center;cursor:pointer" data-shift="'+d.id+'|'+i+'">' + (x ? ('<b dir="ltr">'+hm(x.start)+' – '+hm(x.end)+'</b>') : '<span style="color:#B9C0BC">—</span>') + '</td>';
       }).join('') + '<td style="white-space:nowrap">' + stateTxt(st) + (live ? ' <button class="btn danger sm" data-shiftclose="'+d.id+'">إغلاق الشفت</button>' : '') + '</td></tr>';
     }).join('') + '</tbody></table>' : '<div class="empty">لا يوجد مندوبون</div>';
 }
@@ -1582,9 +1582,9 @@ function renderDrvTable(){
         '<td>'+esc(d.vehicle || '—')+'</td>' +
         '<td><span class="dot '+(on?'on':'')+'"></span>' + (on?'متصل':'آخر ظهور '+(d.lastSeen?new Date(d.lastSeen).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}):'—'))
           + shiftChip(d.shift)
-          + (d.extPending ? ' · <span style="color:#A15C00">طلب مد</span>' : '') + '</td>' +
+          + (d.extPending ? ' · <span style="color:#8A5A00">طلب مد</span>' : '') + '</td>' +
         '<td><b>'+money(w)+'</b> ج.م</td>' +
-        (function(){ const o = (d.balance && +d.balance.outstanding) || 0; return '<td>' + (o > 0 ? '<b style="color:#C0392B">'+money(o)+'</b> ج.م' : '<span style="color:#0E9F6E">صفر</span>') + '</td>'; })() +
+        (function(){ const o = (d.balance && +d.balance.outstanding) || 0; return '<td>' + (o > 0 ? '<b style="color:#E81E18">'+money(o)+'</b> ج.م' : '<span style="color:#12B76A">صفر</span>') + '</td>'; })() +
         '<td style="font-size:11.5px">'+loc+'</td>' +
         '<td><button class="btn ghost sm" data-profile="'+d.id+'">البروفايل</button></td></tr>';
     }).join('') + '</tbody></table>'
@@ -1602,7 +1602,7 @@ function renderStaffTable(){
       return '<tr><td><b>'+esc(x.name)+'</b></td>' +
         '<td dir="ltr" style="text-align:right">'+esc(x.phone||'')+'</td>' +
         '<td>'+(x.role==='admin'?'أدمن':'موظف')+'</td>' +
-        '<td>'+(x.active===false?'<span class="chip rejected">موقوف</span>':'<span style="color:#0E9F6E;font-weight:700">نشط</span>')+'</td>' +
+        '<td>'+(x.active===false?'<span class="chip rejected">موقوف</span>':'<span style="color:#12B76A;font-weight:700">نشط</span>')+'</td>' +
         '<td style="white-space:nowrap">'+acts+'</td></tr>';
     }).join('') + '</tbody></table>'
     : '<div class="empty">لا توجد حسابات موظفين</div>';
@@ -1611,7 +1611,7 @@ function renderAlerts(){
   const bar = document.getElementById('alertBar'); if(!bar) return;
   const parts = [];
   lateDrivers().forEach(function(d){
-    parts.push('<b style="color:#C0392B">' + esc(d.name) + ' متأخر ' + durTxt(+d.shift.lateMin || 0) + '</b> — معاد البداية ' + tOf(d.shift.startAt));
+    parts.push('<b style="color:#E81E18">' + esc(d.name) + ' متأخر ' + durTxt(+d.shift.lateMin || 0) + '</b> — معاد البداية ' + tOf(d.shift.startAt));
   });
   (S.alerts||[]).filter(function(a){ return a.driverName !== 'مندوب محذوف'; }).forEach(function(a){ parts.push(esc((a.kind==='net'?'انقطاع نت':'GPS مقفول') + ': ' + a.driverName)); });
   const n = parts.length;
@@ -1683,11 +1683,11 @@ function drawZone(){
   S.zoneLayer = L.layerGroup().addTo(S.areaMap);
   const z = S.zone || {};
   if(z.lat && z.lng){
-    L.circle([+z.lat, +z.lng], {radius:+z.radius||5000, color:'#0B0B0B', weight:2, fillOpacity:.05}).addTo(S.zoneLayer);
+    L.circle([+z.lat, +z.lng], {radius:+z.radius||5000, color:'#091613', weight:2, fillOpacity:.05}).addTo(S.zoneLayer);
     if(!S.zoneCentered){ S.zoneCentered = true; S.areaMap.setView([+z.lat, +z.lng], 12); }
   }
   (z.areas||[]).forEach(function(a){
-    L.circle([+a.lat, +a.lng], {radius:+a.radius||1500, color:'#1D4ED8', weight:2, fillOpacity:.08})
+    L.circle([+a.lat, +a.lng], {radius:+a.radius||1500, color:'#1E6BFF', weight:2, fillOpacity:.08})
       .addTo(S.zoneLayer).bindPopup('<b>' + esc(a.name) + '</b>');
   });
 }
@@ -1699,7 +1699,7 @@ function zonePreview(){
   if(S.previewLayer) S.areaMap.removeLayer(S.previewLayer);
   S.previewLayer = L.layerGroup().addTo(S.areaMap);
   if(la && ln){
-    L.circle([la, ln], {radius: km*1000, color:'#0E9F6E', weight:2, dashArray:'6 6', fillOpacity:.06}).addTo(S.previewLayer);
+    L.circle([la, ln], {radius: km*1000, color:'#12B76A', weight:2, dashArray:'6 6', fillOpacity:.06}).addTo(S.previewLayer);
     L.marker([la, ln]).addTo(S.previewLayer);
   }
   const t = document.getElementById('zRadTxt'); if(t) t.textContent = km + ' كم';
@@ -1824,7 +1824,7 @@ function renderAudit(){
     }).join(' · ');
     return '<div class="orow"><div class="main">' +
         '<div class="r1"><span class="code">' + esc(actTxt(r)) + '</span>' +
-          '<span style="font-size:11px;color:#8A8A8A">' + new Date(r.at).toLocaleString(LOC()) + '</span></div>' +
+          '<span style="font-size:11px;color:#6C7772">' + new Date(r.at).toLocaleString(LOC()) + '</span></div>' +
         '<div class="nm">' + esc(r.actorName||'—') + (r.actorRole ? ' · ' + esc(r.actorRole) : '') + '</div>' +
         '<div class="ad">' + (r.target ? 'الهدف: ' + esc(r.target) : '') + (det ? ' · ' + esc(det) : '') + '</div>' +
       '</div></div>';
@@ -2019,7 +2019,7 @@ function renderAnn(){
     return '<div style="border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px">'
       + '<div style="display:flex;gap:8px;align-items:center"><b style="font-size:14px;flex:1">' + esc(a.title) + '</b>' + state + '</div>'
       + '<div style="margin-top:8px;white-space:pre-wrap;font-size:12.5px;line-height:1.7;color:#333">' + esc(a.body) + '</div>'
-      + '<div style="margin-top:8px;font-size:11px;color:#8A8A8A">' + esc(a.by || '') + ' · ' + annDate(a.createdAt)
+      + '<div style="margin-top:8px;font-size:11px;color:#6C7772">' + esc(a.by || '') + ' · ' + annDate(a.createdAt)
       + (a.expiresAt ? ' · ينتهي ' + annDate(a.expiresAt) : '') + ' · قرأه ' + (a.readCount || 0) + '</div>'
       + '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">'
       + '<button class="btn ghost sm" data-annedit="' + a.id + '">تعديل</button>'
@@ -2035,7 +2035,7 @@ function annEditor(id){
   openModal('<div class="sh"><h3>' + (id ? 'تعديل إعلان' : 'إعلان جديد') + '</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
     + '<div class="sb">'
     + '<div class="f"><label>العنوان</label><input id="annTitle" value="' + esc(a.title) + '" placeholder="مثال: تعليمات جديدة للتحصيل"></div>'
-    + '<div class="f"><label>النص</label><textarea id="annBody" rows="6" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA;font-family:inherit">' + esc(a.body) + '</textarea></div>'
+    + '<div class="f"><label>النص</label><textarea id="annBody" rows="6" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE;font-family:inherit">' + esc(a.body) + '</textarea></div>'
     + '<div class="f2"><div class="f"><label>ينتهي في (اختياري)</label><input type="date" id="annExp" value="' + dv + '"></div>'
     + '<div class="f"><label>الحالة</label><select id="annPub"><option value="1"' + (a.published ? ' selected' : '') + '>منشور</option><option value="0"' + (a.published ? '' : ' selected') + '>غير منشور</option></select></div></div>'
     + '<div class="row-btns"><button class="btn" data-annsave="' + (id || '') + '">حفظ</button></div>'
@@ -2092,27 +2092,27 @@ function renderShops(){
   el.innerHTML = arr.length ? arr.map(function(s){
     const items = shopItems(s);
     const avail = items.filter(function(i){ return i.available; }).length;
-    return '<div style="border-bottom:1px solid #F2F2F3;padding:13px 16px">'
+    return '<div style="border-bottom:1px solid #F1EADC;padding:13px 16px">'
       + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
       + (s.logo ? '<img src="' + esc(s.logo) + '" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover;border:1px solid var(--line)">' : '')
       + '<b style="font-size:14px">' + esc(s.name) + '</b>'
       + '<span class="chip">' + kindTxt(s.kind) + '</span>'
       + (s.category ? '<span class="chip new">' + esc(s.category) + '</span>' : '')
       + (s.active ? '<span class="chip delivered">مفعّل</span>' : '<span class="chip rejected">موقوف</span>')
-      + (s.open === false ? '<span class="chip" style="background:#FEECEB;color:#B42318">مقفول الآن</span>' : '')
-      + (s.isTest ? '<span class="chip" style="background:#EEF2FF;color:#3538CD">مطعم تجريبي</span>' : '')
+      + (s.open === false ? '<span class="chip" style="background:#FDE9E7;color:#C31511">مقفول الآن</span>' : '')
+      + (s.isTest ? '<span class="chip" style="background:#E8F0FF;color:#1E6BFF">مطعم تجريبي</span>' : '')
       + '<span style="flex:1"></span>'
-      + '<span style="font-size:11.5px;color:#777">' + arNum(items.length) + ' صنف · ' + arNum(avail) + ' متاح</span>'
+      + '<span style="font-size:11.5px;color:#6C7772">' + arNum(items.length) + ' صنف · ' + arNum(avail) + ' متاح</span>'
       + '</div>'
-      + '<div style="margin-top:6px;font-size:11.5px;color:#777;display:flex;gap:14px;flex-wrap:wrap">'
+      + '<div style="margin-top:6px;font-size:11.5px;color:#6C7772;display:flex;gap:14px;flex-wrap:wrap">'
       + (s.area ? '<span>المنطقة: <b>' + esc(s.area) + '</b></span>' : '')
       + (s.phone ? '<span>الهاتف: <b dir="ltr">' + esc(s.phone) + '</b></span>' : '')
       + '<span>وقت التجهيز: <b>' + arNum(s.prepMins || 0) + ' دقيقة</b></span>'
       + '<span>التوصيل: <b>' + money(s.fee) + ' ج.م</b></span>'
-      + (s.hasAccount ? '<span>حساب الدخول: <b dir="ltr">' + esc(s.accountPhone || '') + '</b></span>' : '<span style="color:#B45309;font-weight:700">لا يوجد حساب دخول</span>')
+      + (s.hasAccount ? '<span>حساب الدخول: <b dir="ltr">' + esc(s.accountPhone || '') + '</b></span>' : '<span style="color:#8A5A00;font-weight:700">لا يوجد حساب دخول</span>')
       + '</div>'
-      + (s.isTest ? '<div style="margin-top:6px;font-size:11.5px;color:#3538CD;font-weight:700">مطعم تجريبي — طلباته مش بتنزل للمناديب ولا بتوصلهم إشعارات، وبتظهر في اللوحة بس.</div>' : '')
-      + (s.slug ? '<div style="margin-top:6px;font-size:11px;color:#777">رابط المحل: <b dir="ltr">?s=' + esc(s.slug) + '</b></div>' : '')
+      + (s.isTest ? '<div style="margin-top:6px;font-size:11.5px;color:#1E6BFF;font-weight:700">مطعم تجريبي — طلباته مش بتنزل للمناديب ولا بتوصلهم إشعارات، وبتظهر في اللوحة بس.</div>' : '')
+      + (s.slug ? '<div style="margin-top:6px;font-size:11px;color:#6C7772">رابط المحل: <b dir="ltr">?s=' + esc(s.slug) + '</b></div>' : '')
       + '<div class="acts2">'
       + '<button class="btn sm" data-shopmenu="' + esc(s.id) + '">القائمة والأسعار</button>'
       + '<button class="btn ghost sm" data-shopedit="' + esc(s.id) + '">تعديل البيانات</button>'
@@ -2152,11 +2152,11 @@ function shopEditor(id){
     + '</div>'
     + '<div class="f2">'
     + '<div class="f"><label>رابط المحل (حروف إنجليزي/أرقام)</label><input id="shSlug" dir="ltr" value="' + esc(s.slug || '') + '" placeholder="مثال: tomma"></div>'
-    + '<div class="f"><label>لون المحل</label><input id="shColor" type="color" value="' + esc(s.brandColor || '#0B0B0B') + '" style="padding:3px;height:40px"></div>'
+    + '<div class="f"><label>لون المحل</label><input id="shColor" type="color" value="' + esc(s.brandColor || '#091613') + '" style="padding:3px;height:40px"></div>'
     + '</div>'
     + '<div class="f"><label>لوجو المطعم أو المحل</label><input id="shLogo" type="file" accept="image/*"></div>'
     + '<div id="shLogoPrev" style="margin-top:4px;display:flex;align-items:center;gap:8px">'
-    + (s.logo ? '<img src="' + esc(s.logo) + '" style="height:54px;border-radius:11px;border:1px solid var(--line)"><button class="btn ghost sm" type="button" id="shLogoDel">حذف اللوجو</button>' : '<span style="font-size:11.5px;color:#999">مفيش لوجو</span>')
+    + (s.logo ? '<img src="' + esc(s.logo) + '" style="height:54px;border-radius:11px;border:1px solid var(--line)"><button class="btn ghost sm" type="button" id="shLogoDel">حذف اللوجو</button>' : '<span style="font-size:11.5px;color:#97A09B">مفيش لوجو</span>')
     + '</div>'
     + '<div class="f"><label>ملاحظات</label><textarea id="shNotes" rows="2">' + esc(s.notes || '') + '</textarea></div>'
     + '<div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" data-shopsave="' + esc(id || '') + '">حفظ</button></div>'
@@ -2172,11 +2172,11 @@ function shopEditor(id){
       SHOP_LOGO_PENDING = data;
       const prev = document.getElementById('shLogoPrev');
       if(prev) prev.innerHTML = '<img src="' + data + '" style="height:54px;border-radius:11px;border:1px solid var(--line)"><button class="btn ghost sm" type="button" id="shLogoDel">حذف اللوجو</button>';
-      const del = document.getElementById('shLogoDel'); if(del) del.addEventListener('click', function(){ SHOP_LOGO_PENDING = ''; document.getElementById('shLogoPrev').innerHTML = '<span style="font-size:11.5px;color:#999">مفيش لوجو</span>'; });
+      const del = document.getElementById('shLogoDel'); if(del) del.addEventListener('click', function(){ SHOP_LOGO_PENDING = ''; document.getElementById('shLogoPrev').innerHTML = '<span style="font-size:11.5px;color:#97A09B">مفيش لوجو</span>'; });
     }catch(e){ alert(ERR_MSG.TOOBIG); }
   });
   const ld = document.getElementById('shLogoDel');
-  if(ld) ld.addEventListener('click', function(){ SHOP_LOGO_PENDING = ''; document.getElementById('shLogoPrev').innerHTML = '<span style="font-size:11.5px;color:#999">مفيش لوجو</span>'; });
+  if(ld) ld.addEventListener('click', function(){ SHOP_LOGO_PENDING = ''; document.getElementById('shLogoPrev').innerHTML = '<span style="font-size:11.5px;color:#97A09B">مفيش لوجو</span>'; });
 }
 function shopFormBody(id){
   const g = function(k){ const el = document.getElementById(k); return el ? String(el.value || '').trim() : ''; };
@@ -2235,7 +2235,7 @@ async function delShop(id){
   catch(err){ alert(errText(err)); }
 }
 function itemRow(sid, i){
-  return '<div style="display:flex;gap:5px;align-items:center;border-bottom:1px solid #F7F7F8;padding:7px 0;flex-wrap:nowrap">'
+  return '<div style="display:flex;gap:5px;align-items:center;border-bottom:1px solid #F7F1E6;padding:7px 0;flex-wrap:nowrap">'
     + '<input data-itemname="' + esc(i.id) + '" value="' + esc(i.name) + '" style="flex:1 1 auto;min-width:0;padding:8px 9px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">'
     + '<input data-itemprice="' + esc(i.id) + '" value="' + esc(i.price == null ? 0 : i.price) + '" inputmode="numeric" dir="ltr" style="flex:0 0 auto;width:62px;padding:8px 6px;text-align:center;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px">'
     + '<button class="btn ghost sm" data-itemsave="' + esc(i.id) + '" data-shop="' + esc(sid) + '" style="flex:0 0 auto;padding:7px 9px;font-size:11px">حفظ</button>'
@@ -2309,9 +2309,9 @@ function shopCopy(id){
           + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
           + '<button class="btn" data-copyurl="' + esc(url) + '">نسخ الرابط</button>'
           + '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(url) + '">فتح النسخة</a>'
-          + '<a class="btn ghost" target="_blank" rel="noopener" style="color:#128C4A;border-color:#BFE8D2" href="https://wa.me/?text=' + encodeURIComponent(waText) + '">إرسال على واتساب</a>'
+          + '<a class="btn ghost" target="_blank" rel="noopener" style="color:#0B7A46;border-color:#CDEFDE" href="https://wa.me/?text=' + encodeURIComponent(waText) + '">إرسال على واتساب</a>'
           + '</div>'
-        : '<div class="hint" style="color:#B45309;font-weight:700">المحل لسه من غير رابط. افتح «تعديل البيانات» واكتب الرابط (مثال: tomma) واحفظ.</div>')
+        : '<div class="hint" style="color:#8A5A00;font-weight:700">المحل لسه من غير رابط. افتح «تعديل البيانات» واكتب الرابط (مثال: tomma) واحفظ.</div>')
     + '<div class="hint">الرابط بيفتح على محل «' + esc(s.name || '') + '» بس، وبعديه الدخول برقم الموبايل وكلمة السر — اللي معاه الرابط لوحده مايقدرش يدخل. والمحل مايشوفش غير طلباته.</div>'
     + '<div class="f2" style="margin-top:8px">'
     + '<div class="f"><label>رقم حساب المطعم</label><input id="cpPhone" dir="ltr" value="' + esc(phone) + '" placeholder="01xxxxxxxxx"></div>'
@@ -2364,15 +2364,15 @@ async function loadSettle(id){
     const b = await rpc('staff_driver_balance', {p_token: S.token, p_driver: id});
     const out = +b.outstanding || 0;
     box.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">'
-      + '<div><div style="font-size:10.5px;color:#8A8A8A;font-weight:700">المستحق</div><div style="font-size:16px;font-weight:700;color:'+(out>0?'#C0392B':'#0E9F6E')+'">'+money(out)+'</div></div>'
-      + '<div><div style="font-size:10.5px;color:#8A8A8A;font-weight:700">المحصّل</div><div style="font-size:16px;font-weight:700">'+money(b.collected)+'</div></div>'
-      + '<div><div style="font-size:10.5px;color:#8A8A8A;font-weight:700">المسلَّم</div><div style="font-size:16px;font-weight:700">'+money(b.settled)+'</div></div>'
+      + '<div><div style="font-size:10.5px;color:#6C7772;font-weight:700">المستحق</div><div style="font-size:16px;font-weight:700;color:'+(out>0?'#E81E18':'#12B76A')+'">'+money(out)+'</div></div>'
+      + '<div><div style="font-size:10.5px;color:#6C7772;font-weight:700">المحصّل</div><div style="font-size:16px;font-weight:700">'+money(b.collected)+'</div></div>'
+      + '<div><div style="font-size:10.5px;color:#6C7772;font-weight:700">المسلَّم</div><div style="font-size:16px;font-weight:700">'+money(b.settled)+'</div></div>'
       + '</div>'
-      + ((b.entries||[]).length ? '<div style="margin-top:10px;max-height:150px;overflow-y:auto;border-top:1px solid #F2F2F3">'
-          + b.entries.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #F7F7F8;font-size:11.5px">'
+      + ((b.entries||[]).length ? '<div style="margin-top:10px;max-height:150px;overflow-y:auto;border-top:1px solid #F1EADC">'
+          + b.entries.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #F7F1E6;font-size:11.5px">'
             + '<span>' + new Date(x.at).toLocaleDateString(LOC(),{day:'numeric',month:'short'}) + ' · ' + esc(x.by||'') + (x.note?' · '+esc(x.note):'') + '</span>'
             + '<b>' + money(x.amount) + ' ج.م</b></div>'; }).join('') + '</div>'
-        : '<div style="margin-top:8px;font-size:11.5px;color:#8A8A8A">مفيش تسويات مسجّلة بعد.</div>');
+        : '<div style="margin-top:8px;font-size:11.5px;color:#6C7772">مفيش تسويات مسجّلة بعد.</div>');
     const inp = document.getElementById('setAmt_' + id);
     if(inp && out > 0 && !inp.value) inp.value = out;
   }catch(err){ box.textContent = errText(err); }
@@ -2395,7 +2395,7 @@ function driverProfile(id){
   openModal(`<div class="sh"><h3>محفظة ${esc(d.name)}</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>
   <div class="sb">
   <div class="pgrid"><div class="col">
-    <div style="background:#0B0B0B;color:#fff;border-radius:16px;padding:18px;margin-bottom:12px">
+    <div style="background:#091613;color:#fff;border-radius:16px;padding:18px;margin-bottom:12px">
       <div style="font-size:11.5px;opacity:.6;font-weight:600">إجمالي رسوم التوصيل</div>
       <div style="font-size:30px;font-weight:700;margin:4px 0">${money(fees(delivered))} <span style="font-size:13px;opacity:.7">ج.م</span></div>
       <div style="font-size:11.5px;opacity:.55">${delivered.length} طلب مسلَّم · ${esc(d.username||'')}</div>
@@ -2409,13 +2409,13 @@ function driverProfile(id){
   </div><div class="col">
     <div data-pc="1" style="font-size:12px;font-weight:700;color:var(--muted);margin:0 4px 8px">سجل الطلبات المسلَّمة (${delivered.length})</div>
     <div style="max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:14px">
-      ${delivered.length ? delivered.map(o=>`<div style="padding:11px 13px;border-bottom:1px solid #F2F2F3;display:flex;justify-content:space-between;gap:8px">
+      ${delivered.length ? delivered.map(o=>`<div style="padding:11px 13px;border-bottom:1px solid #F1EADC;display:flex;justify-content:space-between;gap:8px">
         <div><div style="font-size:12.5px;font-weight:700">#${esc(o.code||'')} · ${esc(o.customer||'')}</div>
         <div style="font-size:11px;color:var(--muted);margin-top:2px">${o.deliveredAt?new Date(o.deliveredAt).toLocaleDateString(LOC(),{day:'numeric',month:'short'})+' · '+new Date(o.deliveredAt).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}):''}</div></div>
         <div style="font-size:12.5px;font-weight:700;white-space:nowrap">+${money(o.fee)} ج.م</div>
       </div>`).join('') : '<div class="empty">لا توجد طلبات مسلَّمة بعد</div>'}
     </div>
-    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">وردية اليوم</div>
+    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#6C7772">وردية اليوم</div>
     <div style="border:1px solid var(--line);border-radius:14px;padding:12px 13px">
       <div style="font-size:13px;font-weight:700">${shiftLine(d.shift)}</div>
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
@@ -2423,32 +2423,32 @@ function driverProfile(id){
         ${(d.shift && (d.shift.state==='on'||d.shift.state==='break'))?`<button class="btn ghost sm" data-endonce="${id}">إنهاء الوردية</button>`:''}
       </div>
     </div>
-    <div data-pc="1" class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">التسوية النقدية</div>
+    <div data-pc="1" class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#6C7772">التسوية النقدية</div>
     <div style="border:1px solid var(--line);border-radius:14px;padding:12px 13px">
       <div id="settleBody_${id}" style="font-size:12.5px;color:var(--muted)">جاري التحميل…</div>
       <div style="display:flex;gap:8px;margin-top:10px">
-        <input id="setAmt_${id}" type="number" step="0.01" min="0" inputmode="decimal" placeholder="المبلغ المستلم" style="flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA">
+        <input id="setAmt_${id}" type="number" step="0.01" min="0" inputmode="decimal" placeholder="المبلغ المستلم" style="flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE">
         <button class="btn sm" data-settle="${id}">موافق</button>
       </div>
-      <input id="setNote_${id}" placeholder="ملاحظة (اختياري)" style="width:100%;margin-top:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA;box-sizing:border-box">
+      <input id="setNote_${id}" placeholder="ملاحظة (اختياري)" style="width:100%;margin-top:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE;box-sizing:border-box">
       <div class="hint" style="margin-top:8px">التسوية بتتسجل باسمك ووقتها، ومينفعش تتعدّل أو تتشال بعد التأكيد. لو فيه تصحيح، سجّل تسوية جديدة.</div>
     </div>
   </div><div class="col">
-    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">حالة الحساب</div>
+    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#6C7772">حالة الحساب</div>
     <div style="display:flex;gap:8px">
       ${[['active','متصل'],['suspended','معلق'],['blocked','موقوف']].map(([k,t])=>`<button class="btn ${((d.status||'active')===k)?'':'ghost'} sm" data-setstatus="${id}|${k}" style="flex:1">${t}</button>`).join('')}
     </div>
     <div class="hint" style="margin:8px 2px 0">متصل: يعمل بشكل طبيعي. معلق: يدخل التطبيق لكن لا يستلم طلبات. موقوف: لا يستطيع تسجيل الدخول.</div>
-    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">البيانات</div>
+    <div class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#6C7772">البيانات</div>
     <div style="border:1px solid var(--line);border-radius:14px;overflow:hidden">
-      ${[['الاسم بالكامل',d.name],['الرقم القومي',d.nationalId],['رقم الموبايل',d.phone],['رقم موبايل آخر',d.phone2],['نوع المركبة', (d.vehicle === 'غير ذلك' ? (d.vehicleOther || 'غير ذلك') : d.vehicle)]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 13px;border-bottom:1px solid #F2F2F3;font-size:12.5px"><span style="color:#8A8A8A;font-weight:600">${k}</span><b>${esc(v||'—')}</b></div>`).join('')}
+      ${[['الاسم بالكامل',d.name],['الرقم القومي',d.nationalId],['رقم الموبايل',d.phone],['رقم موبايل آخر',d.phone2],['نوع المركبة', (d.vehicle === 'غير ذلك' ? (d.vehicleOther || 'غير ذلك') : d.vehicle)]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 13px;border-bottom:1px solid #F1EADC;font-size:12.5px"><span style="color:#6C7772;font-weight:600">${k}</span><b>${esc(v||'—')}</b></div>`).join('')}
     </div>
-    <div data-pc="1" class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#8A8A8A">المستندات</div>
+    <div data-pc="1" class="sect" style="margin:10px 4px 4px;font-size:12px;font-weight:700;color:#6C7772">المستندات</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       ${Object.keys(DOC_LABEL).map(k=>{
         const src = (d.docs||{})[k];
         return `<div style="border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center">
-          ${src?`<img src="${src}" class="docThumb" data-zoom="${k}">`:`<div style="height:62px;display:grid;place-items:center;color:#B0B0B0;font-size:11px;background:#FAFAFA;border-radius:8px">لا توجد صورة</div>`}
+          ${src?`<img src="${src}" class="docThumb" data-zoom="${k}">`:`<div style="height:62px;display:grid;place-items:center;color:#B9C0BC;font-size:11px;background:#FBF7EE;border-radius:8px">لا توجد صورة</div>`}
           <div style="font-size:11px;font-weight:700;margin-top:6px">${DOC_LABEL[k]}</div>
           ${isAdmin()?`<button class="btn ghost sm" style="margin-top:6px" data-doc="${k}" data-drv="${id}">${src?'تغيير':'إضافة'}</button>`:''}
         </div>`;
@@ -2456,7 +2456,7 @@ function driverProfile(id){
     </div>
     <input type="file" accept="image/*" id="docFile" style="display:none">
     <div data-pc="1" class="f" style="margin-top:10px"><label>تغيير كلمة السر</label>
-      <div style="display:flex;gap:8px"><input id="np_${id}" placeholder="كلمة سر جديدة" style="flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FAFAFA">
+      <div style="display:flex;gap:8px"><input id="np_${id}" placeholder="كلمة سر جديدة" style="flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE">
       <button class="btn sm" data-setpass="${id}">حفظ</button></div></div>
     <div class="row-btns">
       <button class="btn ghost" data-toggle="${id}">${d.active===false?'تشغيل الحساب':'إيقاف الحساب'}</button>
@@ -2703,7 +2703,7 @@ function lockFee(shopId){
   if(s){
     fe.value = Number(s.fee) || 0;
     fe.readOnly = true; fe.tabIndex = -1;
-    fe.style.background = '#F4F4F5'; fe.style.color = '#6B6B6B'; fe.style.cursor = 'not-allowed';
+    fe.style.background = '#F1EADC'; fe.style.color = '#6C7772'; fe.style.cursor = 'not-allowed';
     if(hint) hint.style.display = '';
   }else{
     fe.readOnly = false; fe.tabIndex = 0;
@@ -2765,7 +2765,7 @@ $('#addDriverBtn').addEventListener('click', () => {
       <div class="f"><label>نوع المركبة</label><select id="d_vehicle"><option value="">بدون</option><option>سيارة</option><option>دراجة نارية</option><option>اسكوتر</option><option>دراجة هوائية</option><option>غير ذلك</option></select></div>
     </div>
     <div class="f" id="d_vehicleOtherWrap" style="display:none"><label>اكتب نوع المركبة</label><input id="d_vehicleOther" placeholder="مثال: توك توك"></div>
-    <div class="sect" style="margin:14px 4px 6px;font-size:12px;font-weight:700;color:#8A8A8A">المستندات</div>
+    <div class="sect" style="margin:14px 4px 6px;font-size:12px;font-weight:700;color:#6C7772">المستندات</div>
     <div class="f2">
       <div class="f"><label>صورة وجه البطاقة</label><input type="file" accept="image/*" data-img="idFront" id="d_idFront"></div>
       <div class="f"><label>صورة ظهر البطاقة</label><input type="file" accept="image/*" data-img="idBack" id="d_idBack"></div>
@@ -2788,7 +2788,7 @@ $('#addDriverBtn').addEventListener('click', () => {
       try{
         imgs[inp.dataset.img] = await fileToImg(f, 900, 0.72);
         const box = $('#d_prev');
-        if(box){ box.innerHTML = Object.keys(imgs).map(k => `<div style="text-align:center"><img src="${imgs[k]}" style="width:100%;height:64px;object-fit:cover;border-radius:8px;border:1px solid #EEE"><div style="font-size:10px;color:#8A8A8A;margin-top:3px">${DOC_LABEL[k]||k}</div></div>`).join(''); }
+        if(box){ box.innerHTML = Object.keys(imgs).map(k => `<div style="text-align:center"><img src="${imgs[k]}" style="width:100%;height:64px;object-fit:cover;border-radius:8px;border:1px solid #EDE6D8"><div style="font-size:10px;color:#6C7772;margin-top:3px">${DOC_LABEL[k]||k}</div></div>`).join(''); }
       }catch(e){ alert('تعذّر قراءة الصورة'); }
     });
   });
@@ -2893,7 +2893,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-11.44';
+const DASH_BUILD = '2026-12-14.45';
 const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -2910,7 +2910,7 @@ function cairoNow(){
 function tickClock(){
   const el = document.getElementById('clockTop'); if(!el) return;
   const c = cairoNow(), en = (lang() === 'en');
-  el.innerHTML = '<b style="color:#0B0B0B;font-variant-numeric:tabular-nums">' + c.time + '</b> · ' + c.date + ' · ' + (en ? 'Cairo time' : 'توقيت القاهرة') + ' <span style="opacity:.7">(' + c.gmt + ')</span>';
+  el.innerHTML = '<b style="color:#091613;font-variant-numeric:tabular-nums">' + c.time + '</b> · ' + c.date + ' · ' + (en ? 'Cairo time' : 'توقيت القاهرة') + ' <span style="opacity:.7">(' + c.gmt + ')</span>';
 }
 function checkDashUpdate(){
   try{
@@ -2931,11 +2931,11 @@ function upBarShow(){
     document.head.appendChild(st);
   }
   var track = document.createElement('div');
-  track.style.cssText = 'position:fixed;left:0;right:0;top:0;height:4px;background:#E5E7EB;z-index:100000';
-  track.innerHTML = '<i id="upFill" style="display:block;height:100%;width:0%;background:#F59E0B"></i>';
+  track.style.cssText = 'position:fixed;left:0;right:0;top:0;height:4px;background:#EDE6D8;z-index:100000';
+  track.innerHTML = '<i id="upFill" style="display:block;height:100%;width:0%;background:#FF9400"></i>';
   var w = document.createElement('div');
   w.id = 'upWrap';
-  w.style.cssText = 'position:fixed;left:0;right:0;top:0;margin-top:4px;z-index:99999;background:#0B0B0B;color:#fff;padding:10px 14px;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:10px';
+  w.style.cssText = 'position:fixed;left:0;right:0;top:0;margin-top:4px;z-index:99999;background:#091613;color:#fff;padding:10px 14px;font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:10px';
   w.innerHTML = '<span id="upTxt">جاري تحديث اللوحة…</span><span id="upPct" style="margin-inline-start:auto;font-variant-numeric:tabular-nums;opacity:.9"></span>';
   document.body.appendChild(track); document.body.appendChild(w);
 }
