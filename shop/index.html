@@ -180,8 +180,8 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
   header .nm{max-width:24vw}
 }
 </style>
-<link rel="stylesheet" href="../theme/sfd-tokens.css?v=23">
-<link rel="stylesheet" href="../theme/app-theme.css?v=23">
+<link rel="stylesheet" href="../theme/sfd-tokens.css?v=24">
+<link rel="stylesheet" href="../theme/app-theme.css?v=24">
 </head>
 <body data-app="shop">
 <div id="invoice" dir="rtl"></div>
@@ -199,6 +199,7 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
     <button class="btn" id="loginBtn" style="width:100%;justify-content:center">دخول</button>
     <div class="err" id="loginErr"></div>
     <div style="font-size:11px;color:#97A09B;margin-top:16px;line-height:1.8">يدخل المطعم أو المحل بالرقم وكلمة السر اللذين أنشأتهما الإدارة له.</div>
+    <div dir="ltr" style="font-size:11px;color:#97A09B;margin-top:22px;line-height:1.7;text-align:center">© 2026 Mr. Bassem Reda. All rights reserved.<br>Developed by Mr. Bassem Reda</div>
   </div>
 </div>
 
@@ -339,7 +340,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.23';
+const SHOP_BUILD = '2026-12-15.24';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
