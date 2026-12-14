@@ -1,6 +1,6 @@
 # SFD Customer APK — build
 
-WebView wrapper for https://tamaraapp2026.github.io/tamara-site/customer/
+WebView wrapper for https://tamaraapp2026.github.io/speedforce-site/customer/
 Package: com.speedforce.customer · label: SFD · minSdk 23 · targetSdk 34
 
 Built without Gradle using Android build-tools 34 + platform 34 android.jar + JDK 17:

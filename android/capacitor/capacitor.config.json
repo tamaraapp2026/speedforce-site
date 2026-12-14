@@ -3,7 +3,7 @@
   "appName": "SFD",
   "webDir": "www",
   "server": {
-    "url": "https://tamaraapp2026.github.io/tamara-site/customer/",
+    "url": "https://tamaraapp2026.github.io/speedforce-site/customer/",
     "cleartext": false
   },
   "android": {

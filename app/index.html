@@ -2597,10 +2597,10 @@ function tickClock(){
 }
 
 /* ===== التحديث الذاتي ===== */
-const VER_URL = 'https://tamaraapp2026.github.io/tamara-site/version.json';
+const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 /* عناوين بديلة: الجديد أولًا وبعده القديم، عشان التحويل للدومين الجديد ميكسرش التحديث */
 const VER_URLS = [
-  'https://tamaraapp2026.github.io/tamara-site/version.json'
+  'https://tamaraapp2026.github.io/speedforce-site/version.json'
 ];
 let APP_VC = 0, APP_VN = '', UPD = null, UPD_DISMISSED = 0;
 (function(){
@@ -2847,7 +2847,7 @@ window.__installStuck = function(){
   var cl = document.getElementById('dlClose'); if(cl) cl.classList.remove('hide');
 };
 function dlAltUrl(){
-  try{ return (UPD && UPD.url) || 'https://tamaraapp2026.github.io/tamara-site/SFD-Driver.apk'; }catch(e){ return 'https://tamaraapp2026.github.io/tamara-site/SFD-Driver.apk'; }
+  try{ return (UPD && UPD.url) || 'https://tamaraapp2026.github.io/speedforce-site/SFD-Driver.apk'; }catch(e){ return 'https://tamaraapp2026.github.io/speedforce-site/SFD-Driver.apk'; }
 }
 function arNum(v){ var t = String(v); if(lang() === 'en') return t; return t.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }).replace(/\./g,'٫').replace(/,/g,'٬'); }
 window.__apkProgress = function(done, total){
@@ -2880,7 +2880,7 @@ window.__apkFail = function(){
 };
 function doUpdate(){
   const en = (lang() === 'en');
-  const url = (UPD && UPD.url) || 'https://tamaraapp2026.github.io/tamara-site/SFD-Driver.apk';
+  const url = (UPD && UPD.url) || 'https://tamaraapp2026.github.io/speedforce-site/SFD-Driver.apk';
   const msg = document.getElementById('updMsg');
   if(!nativeApp()){ window.open(url, '_blank'); return; }
   let can = true;

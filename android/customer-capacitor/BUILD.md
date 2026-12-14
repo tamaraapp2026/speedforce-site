@@ -95,7 +95,7 @@ that file on launch and offer the update.
   "app": "customer",
   "versionCode": 7,
   "versionName": "1.6",
-  "url": "https://tamaraapp2026.github.io/tamara-site/SFD-Customer-1.6-vc7.apk",
+  "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Customer-1.6-vc7.apk",
   "minVersionCode": 1,
   "publishedAt": "2026-12-11T20:48:00+02:00",
   "md5": "<md5 of the apk>",
@@ -105,7 +105,7 @@ that file on launch and offer the update.
 ```
 
 4. Push. GitHub Pages takes 1–3 minutes to serve the new files; verify with
-   `curl -o /dev/null -w '%{http_code}' https://tamaraapp2026.github.io/tamara-site/SFD-Customer-<...>.apk`.
+   `curl -o /dev/null -w '%{http_code}' https://tamaraapp2026.github.io/speedforce-site/SFD-Customer-<...>.apk`.
 
 ## Security notes (why it looks like this)
 
