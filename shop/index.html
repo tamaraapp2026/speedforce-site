@@ -277,7 +277,16 @@ button{font-size:15px}
     </div>
   </header>
   <div class="obar" id="openBar"><span class="t" id="openTxt">المطعم مفتوح — بيوصلك طلبات جديدة</span><button id="openBtn">إغلاق المطعم</button></div>
-  <div id="ptr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></div>
+  <div id="closeWarn" class="hide" style="position:fixed;inset-inline:12px;top:calc(8px + env(safe-area-inset-top));z-index:200;background:#8A5A00;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:800">
+  <div style="font-size:14.5px;line-height:1.6">المطعم هيقفل بعد نص ساعة — عايز تمد؟</div>
+  <div id="closeWarnSub" style="font-size:12px;font-weight:600;opacity:.9;margin-top:4px"></div>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+    <button id="cwExtend30" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:#8A5A00;font-weight:900;font-size:14px">مد ٣٠ دقيقة</button>
+    <button id="cwExtend60" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#fff;color:#8A5A00;font-weight:900;font-size:14px">مد ساعة</button>
+    <button id="cwDismiss" style="min-height:44px;border:1.5px solid rgba(255,255,255,.6);border-radius:12px;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:0 14px">تمام</button>
+  </div>
+</div>
+<div id="ptr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></div>
   <div class="wrap">
     <div class="tabs" id="tabs"><button data-t="orders" class="on">الطلبات</button><button data-t="items">الأصناف والأسعار</button><button data-t="profile">بيانات المطعم</button></div>
     <div id="viewOrders">
@@ -323,6 +332,13 @@ button{font-size:15px}
       <label>منطقة العمل</label>
       <select id="pfAreaSel" style="display:block;width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #E7E1D3;border-radius:11px;font-size:13px;background:#fff;font-family:inherit"><option value="">— بدون منطقة —</option></select>
       <div id="pfFeeBox" style="margin-top:10px"></div>
+      <label>مواعيد الفتح والغلق</label>
+      <div id="pfHours" style="background:#fff;border:1.5px solid #E7E1D3;border-radius:13px;padding:10px 12px"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn ghost" id="pfHoursSave" style="flex:1;min-height:46px;font-size:14px">حفظ المواعيد</button>
+        <button class="btn ghost" id="pfHoursAll" style="min-height:46px;font-size:13px">تطبيق على كل الأيام</button>
+      </div>
+      <div id="pfHoursState" style="margin-top:8px;font-size:12.5px;color:#6C7772;line-height:1.7"></div>
       <label>الوصف</label><textarea id="pfNotes" rows="3" placeholder="نبذة قصيرة تظهر للعميل"></textarea>
       <label>اللوكيشن على الخريطة</label>
       <div id="pfMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E7E1D3;margin-bottom:6px"></div>
@@ -433,7 +449,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.44';
+const SHOP_BUILD = '2026-12-15.45';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -541,6 +557,7 @@ function shopSlugFromUrl(){
   }catch(e){}
   try{ return localStorage.getItem(K_SLUG) || ''; }catch(e){ return ''; }
 }
+setInterval(function(){ if(S.token) loadHoursState(); }, 60000);
 function tickClock(){
   const el = document.getElementById('hdClock'); if(!el) return;
   const d = new Date();
@@ -840,6 +857,7 @@ async function loadProfile(){
       sel.value = p.areaName || '';
     }
     renderPfFee(p);
+    loadHoursState();
     initProfileMap(p.lat, p.lng);
   }catch(e){ toast(errText(e)); }
 }
@@ -906,6 +924,122 @@ function shrinkImage(file, maxW){
     fr.onerror = rej; fr.readAsDataURL(file);
   });
 }
+var DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var HOURS = {};
+function renderHours(h){
+  HOURS = h || {};
+  var box = document.getElementById('pfHours'); if(!box) return;
+  box.innerHTML = DAYS.map(function(nm, i){
+    var d = HOURS[i] || HOURS[String(i)] || {};
+    var off = !!d.x;
+    return '<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:' + (i<6?'1px dashed #EFE8DA':'0') + '">'
+      + '<b style="width:58px;font-size:13px">' + nm + '</b>'
+      + '<input type="time" data-hd="' + i + '" data-k="o" value="' + esc(d.o || '') + '" ' + (off?'disabled':'') + ' style="flex:1;min-width:0;padding:8px 8px!important;min-height:40px!important;font-size:14px!important">'
+      + '<span style="font-size:12px;color:#97A09B">إلى</span>'
+      + '<input type="time" data-hd="' + i + '" data-k="c" value="' + esc(d.c || '') + '" ' + (off?'disabled':'') + ' style="flex:1;min-width:0;padding:8px 8px!important;min-height:40px!important;font-size:14px!important">'
+      + '<label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:#6C7772;white-space:nowrap"><input type="checkbox" data-hx="' + i + '" ' + (off?'checked':'') + ' style="width:18px;height:18px">مغلق</label>'
+      + '</div>';
+  }).join('');
+}
+function collectHours(){
+  var out = {};
+  for(var i=0;i<7;i++){
+    var off = document.querySelector('[data-hx="'+i+'"]');
+    if(off && off.checked){ out[i] = {x:true}; continue; }
+    var o = document.querySelector('[data-hd="'+i+'"][data-k="o"]');
+    var c = document.querySelector('[data-hd="'+i+'"][data-k="c"]');
+    if(o && c && o.value && c.value){ out[i] = {o:o.value, c:c.value}; }
+  }
+  return out;
+}
+function stateText(st){
+  if(!st) return '';
+  var s = st.status, why = st.reason;
+  if(s === 'open') return 'الحالة: فاتح — بيقفل ' + (st.closesAt||'') + ' (باقي ' + Math.round(st.minutesToClose||0) + ' دقيقة)';
+  if(s === 'closing_soon') return 'الحالة: على وشك الإغلاق — بيقفل ' + (st.closesAt||'') + ' (باقي ' + Math.round(st.minutesToClose||0) + ' دقيقة)';
+  if(why === 'before_open') return 'الحالة: مغلق — بيفتح ' + (st.opensAt||'') + ' (بعد ' + Math.round(st.minutesToOpen||0) + ' دقيقة)';
+  if(why === 'manual') return 'الحالة: مغلق يدويًا من زرار «إغلاق المطعم»';
+  if(why === 'day_off') return 'الحالة: مغلق — النهاردة يوم راحة';
+  return 'الحالة: مغلق';
+}
+async function loadHoursState(){
+  try{
+    var st = await rpc('shop_hours_state', {p_token: S.token});
+    window.PF_STATE = st;
+    var el = document.getElementById('pfHoursState'); if(el) el.textContent = stateText(st);
+    if(st && st.hours) renderHours(st.hours);
+    handleCloseWarning(st);
+  }catch(e){}
+}
+async function handleCloseWarning(st){
+  var bar = document.getElementById('closeWarn'); if(!bar || !st) return;
+  if(st.status === 'closing_soon' && !st.warned){
+    bar.classList.remove('hide');
+    var sub = document.getElementById('closeWarnSub');
+    if(sub) sub.textContent = 'بيقفل ' + (st.closesAt||'') + ' — باقي ' + Math.round(st.minutesToClose||0) + ' دقيقة';
+    try{ await rpc('shop_hours_warned', {p_token: S.token}); }catch(e){}
+    beep();
+  } else if(st.status !== 'closing_soon'){
+    bar.classList.add('hide');
+  }
+}
+function beep(){
+  try{
+    var C = window.AudioContext || window.webkitAudioContext; if(!C) return;
+    var ctx = new C(); var t0 = ctx.currentTime;
+    [0, 0.35, 0.7].forEach(function(off){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type='sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t0+off); g.gain.exponentialRampToValueAtTime(0.35, t0+off+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+off+0.28);
+      o.connect(g); g.connect(ctx.destination); o.start(t0+off); o.stop(t0+off+0.3);
+    });
+    setTimeout(function(){ try{ ctx.close(); }catch(e){} }, 1400);
+  }catch(e){}
+}
+async function extendClose(mins){
+  try{
+    var st = await rpc('shop_extend_close', {p_token: S.token, p_minutes: mins});
+    toast('تم مد وقت الغلق لحد ' + (st.newClose || ''));
+    var bar = document.getElementById('closeWarn'); if(bar) bar.classList.add('hide');
+    loadHoursState();
+  }catch(e){ toast(errText(e)); }
+}
+document.addEventListener('click', async function(e){
+  var t = e.target; if(!t) return;
+  if(t.id === 'cwExtend30'){ extendClose(30); return; }
+  if(t.id === 'cwExtend60'){ extendClose(60); return; }
+  if(t.id === 'cwDismiss'){ document.getElementById('closeWarn').classList.add('hide'); return; }
+  if(t.id === 'pfHoursSave'){
+    t.disabled = true; t.textContent = 'بيتحفظ…';
+    try{ await rpc('shop_set_hours', {p_token: S.token, p: collectHours()}); toast('تم حفظ المواعيد'); loadHoursState(); }
+    catch(err){ toast(errText(err)); }
+    t.disabled = false; t.textContent = 'حفظ المواعيد'; return;
+  }
+  if(t.id === 'pfHoursAll'){
+    var first = document.querySelector('[data-hd="0"][data-k="o"]');
+    var firstC = document.querySelector('[data-hd="0"][data-k="c"]');
+    if(!first || !first.value || !firstC.value){ toast('حدد ميعاد الفتح والغلق في الأحد الأول'); return; }
+    for(var i=1;i<7;i++){
+      var o = document.querySelector('[data-hd="'+i+'"][data-k="o"]');
+      var c = document.querySelector('[data-hd="'+i+'"][data-k="c"]');
+      var x = document.querySelector('[data-hx="'+i+'"]');
+      if(o && c){ o.value = first.value; c.value = firstC.value; if(x) x.checked = false; }
+    }
+    toast('اتنسخ على كل الأيام — اضغط «حفظ المواعيد»');
+    return;
+  }
+});
+document.addEventListener('change', function(e){
+  var t = e.target; if(!t || !t.getAttribute) return;
+  if(t.getAttribute('data-hx') !== null){
+    var i = t.getAttribute('data-hx');
+    ['o','c'].forEach(function(k){
+      var inp = document.querySelector('[data-hd="'+i+'"][data-k="'+k+'"]');
+      if(inp) inp.disabled = t.checked;
+    });
+  }
+});
 function renderPfFee(p){
   var box = document.getElementById('pfFeeBox'); if(!box) return;
   var fee = Number(p.fee) || 0;
