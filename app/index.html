@@ -537,7 +537,7 @@ html[data-theme="dark"] .of{color:#FFCD0A}
 }
 
 /* ---------- السحب لأسفل للتحديث ---------- */
-#ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;z-index:200;display:flex;align-items:center;justify-content:center;
+#ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 104px);left:50%;z-index:200;display:flex;align-items:center;justify-content:center;
  opacity:0;pointer-events:none;transform:translateX(-50%) translateY(-8px);transition:opacity .16s ease,transform .16s ease}
 #ptr .ptrc{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);
  box-shadow:0 6px 20px rgba(0,0,0,.20);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:800;white-space:nowrap}
@@ -3778,8 +3778,11 @@ function ptrPlace(){
   var b = ptrBox(); if(!b) return;
   try{
     var h = document.querySelector('#app header');
-    var y = h ? Math.round(h.getBoundingClientRect().bottom) : 0;
-    b.style.top = Math.round((y > 0 ? y : 60) + 8) + 'px';
+    var c = document.getElementById('clockbar');
+    var y = 0;
+    try{ if(c){ var rc = c.getBoundingClientRect(); if(rc.bottom > 0) y = Math.round(rc.bottom); } }catch(e){}
+    if(!y){ var rh = h ? h.getBoundingClientRect().bottom : 0; y = Math.round(rh > 0 ? rh : 60); }
+    b.style.top = (y + 8) + 'px';
   }catch(e){}
 }
 function ptrPaint(){
