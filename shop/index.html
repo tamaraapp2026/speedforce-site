@@ -411,7 +411,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.34';
+const SHOP_BUILD = '2026-12-15.35';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -529,6 +529,11 @@ function applyBrand(b){
     if(lg){ el.src = lg; el.classList.remove('hide'); }
     else { el.classList.add('hide'); el.removeAttribute('src'); }
   });
+  const bm = document.querySelector('header .brandMark'); if(bm) bm.style.display = lg ? 'none' : '';
+  const bl = document.querySelector('#login .brandLogin'); if(bl) bl.style.display = lg ? 'none' : '';
+  let fl = document.getElementById('favShop');
+  if(!fl){ fl = document.createElement('link'); fl.id = 'favShop'; fl.rel = 'icon'; document.head.appendChild(fl); }
+  fl.href = lg || '../brand/icon-sfd-tile.svg';
   const nm = document.getElementById('loginShop');
   if(nm){ if(b.name){ nm.textContent = b.name; nm.classList.remove('hide'); } else nm.classList.add('hide'); }
 }
@@ -716,7 +721,7 @@ function invoiceHtml(o){
     + '<div><span>التوصيل</span><span><bdi dir="ltr">' + money(fee) + '</bdi> ج.م</span></div>'
     + '<div class="gt"><span>الإجمالي</span><span><bdi dir="ltr">' + money(total) + '</bdi> ج.م</span></div>'
     + '</div>'
-    + '<div class="ft">شكراً لتعاملكم معنا<br><img src="../brand/speedforce-logo-color.svg" alt="Speed Force Delivery" style="height:26px;vertical-align:middle"></div>'
+    + '<div class="ft">شكراً لتعاملكم معنا<br><img src="' + ((S.shop && S.shop.logo) || '../brand/speedforce-logo-color.svg') + '" alt="" style="height:30px;vertical-align:middle;object-fit:contain"></div>'
     + '</div>';
 }
 function printInvoice(o){
