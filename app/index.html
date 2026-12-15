@@ -115,6 +115,10 @@ main{flex:1;padding:14px 14px calc(112px + var(--safe))}
 .money3 b{color:#0B0B0B;font-weight:700}
 .money3 .tot{border-top:1px dashed var(--line);margin-top:3px;padding-top:6px;font-size:13.5px;color:#0B0B0B;font-weight:700}
 .money3 .tip{color:var(--brand);font-weight:700}
+.shtabrow{display:flex;justify-content:flex-start;margin:0 0 8px}
+.shtab{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.shtab:active{background:rgba(255,205,10,.14)}
+.shtabsub{font-weight:600;color:var(--muted);font-size:11.5px}
 .money3 .tip b{color:var(--brand)}
 .empty{text-align:center;padding:54px 20px;color:#B0B0B0;font-size:13.5px;line-height:1.8}
 .empty svg{opacity:.35;margin-bottom:12px}
@@ -705,10 +709,19 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#FFCD0A}
       <div class="banner hide" id="locBanner"></div>
       <div class="banner hide" id="zoneBanner"></div>
       <div class="banner hide" id="shiftBar"></div>
+      <div class="shtabrow"><button class="shtab" data-shiftopen="1" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>الشيفت</span><span class="shtabsub" id="shTabSub"></span></button></div>
       <div class="tabs" id="tabs"></div>
       <div id="list"></div>
     </div>
 
+    <div id="view-shift" class="hide">
+      <div class="topbar">
+        <button class="bk" id="shiftBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="tb-t">الشيفت</div>
+        <div class="tb-d" id="shiftSub">—</div>
+      </div>
+      <div id="shiftPanel"></div>
+    </div>
     <div id="view-radar" class="hide">
       <div class="rdtop">
         <div>
@@ -858,6 +871,8 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#FFCD0A}
       <div id="annList"></div>
     </div>
     <div id="view-support" class="hide">
+      <div class="sect">طلب استراحة</div>
+      <div id="breakBox"></div>
       <div class="sect">الدعم والمساعدة</div>
       <div id="supCall" style="margin-bottom:12px"></div>
       <div id="chatWrap">
@@ -1658,18 +1673,96 @@ function renderShiftBar(){
   }
   if(s.extPending){
     h += '<div style="margin-top:9px;font-weight:700">طلبك في انتظار موافقة الإدارة.</div>';
-  } else if(s.state === 'on'){
-    h += '<div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap">'
-       + '<button class="btn sm ghost" data-shiftact="menu-ext">مد الشيفت</button>'
-       + '<button class="btn sm ghost" data-shiftact="menu-break">طلب استراحة</button>'
-       + '</div>';
-    const chips = (kind, opts) => '<div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap">'
-       + opts.map(o => '<button class="btn sm blue" data-shiftreq="'+kind+':'+o[0]+'">'+o[1]+'</button>').join('') + '</div>';
-    if(S.shiftMenu === 'ext') h += chips('ext', [[30,'+30 دقيقة'],[60,'+60 دقيقة'],[90,'+90 دقيقة'],[120,'+120 دقيقة']]);
-    if(S.shiftMenu === 'break') h += chips('break', [[10,'10 دقائق'],[15,'15 دقيقة'],[30,'30 دقيقة'],[60,'60 دقيقة']]);
   }
   el.className = 'banner';
   el.innerHTML = h;
+}
+
+/* ===== تاب الشيفت: مد الشيفت قبل نص ساعة من النهاية بس ===== */
+function shiftExtendWindow(s){
+  if(!s || s.state !== 'on' || !s.endsAt) return false;
+  const left = Number(s.endsAt) - now();
+  return left <= 30 * 60000;
+}
+function shiftStateLine(s){
+  const en = (lang() === 'en');
+  if(!s || s.state === 'off') return en ? 'No shift set for today.' : 'مفيش وردية محددة النهاردة.';
+  if(s.state === 'early') return (en?'Your shift starts ':'ورديتك تبدأ ') + timeOf(s.startAt);
+  if(s.state === 'ready') return (en?'Shift ready — due ':'ورديتك جاهزة — المعاد ') + timeOf(s.startAt);
+  if(s.state === 'late') return (en?'Shift was due ':'معاد ورديتك كان ') + timeOf(s.startAt);
+  if(s.state === 'missed') return en ? 'You did not start your shift today.' : 'ما بدأتش ورديتك النهاردة.';
+  if(s.state === 'break') return (en?'On break until ':'في استراحة حتى ') + timeOf(s.breakUntil);
+  if(s.state === 'ended') return en ? 'Today shift ended.' : 'انتهى شفت اليوم.';
+  return (en?'On shift — ends ':'على الشفت — بينتهي ') + timeOf(s.endsAt);
+}
+function extChips(){
+  return '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">'
+    + [[30,'+30 دقيقة'],[60,'+60 دقيقة'],[90,'+90 دقيقة'],[120,'+120 دقيقة']]
+        .map(o => '<button class="btn sm blue" data-shiftreq="ext:'+o[0]+'">'+o[1]+'</button>').join('')
+    + '</div>';
+}
+function renderShiftPanel(){
+  const box = document.getElementById('shiftPanel'); if(!box) return;
+  const s = S.shift || {};
+  const sub = document.getElementById('shiftSub');
+  if(sub) sub.textContent = shiftStateLine(s);
+  const sTab = document.getElementById('shTabSub'); if(sTab) sTab.textContent = (s.state === 'on' && s.endsAt) ? ('· بينتهي ' + timeOf(s.endsAt)) : (s.state === 'break' ? '· استراحة' : '');
+  let h = '<section class="card" style="padding:16px">';
+  h += '<div style="font-weight:800;font-size:15px">' + shiftStateLine(s) + '</div>';
+  if(s.manual) h += '<div class="note" style="margin-top:6px">وردية استثنائية</div>';
+  if(s.extPending){
+    h += '<div style="margin-top:10px;font-weight:700">طلبك في انتظار موافقة الإدارة.</div>';
+  } else if(s.state === 'on'){
+    if(shiftExtendWindow(s)){
+      h += '<button class="btn sm ghost" data-shiftact="menu-ext" style="margin-top:12px">مد الشيفت</button>';
+      if(S.shiftMenu === 'ext') h += extChips();
+    } else {
+      h += '<div class="note" style="margin-top:10px">زرار «مد الشيفت» بيظهر قبل نص ساعة من نهاية ورديتك.</div>';
+    }
+  } else if(s.state === 'break'){
+    h += '<button class="btn sm blue" data-shiftact="endbreak" style="margin-top:12px">إنهاء الاستراحة</button>';
+  }
+  h += '</section>';
+  h += '<div class="note">طلب الاستراحة موجود في تاب «الدعم».</div>';
+  box.innerHTML = h;
+}
+function renderBreakBox(){
+  const box = document.getElementById('breakBox'); if(!box) return;
+  const s = S.shift || {};
+  let h = '<section class="card" style="padding:16px">';
+  if(s.state === 'break'){
+    h += '<div style="font-weight:800">أنت في استراحة حتى ' + timeOf(s.breakUntil) + '</div>';
+    h += '<button class="btn sm blue" data-shiftact="endbreak" style="margin-top:12px">إنهاء الاستراحة</button>';
+  } else if(s.state !== 'on'){
+    h += '<div class="note" style="margin:0">طلب الاستراحة متاح وأنت على الشفت بس.</div>';
+  } else if(s.breakPending || s.brkPending){
+    h += '<div style="font-weight:700">طلبك في انتظار موافقة الإدارة.</div>';
+  } else {
+    h += '<div style="font-weight:700;margin-bottom:4px">اطلب استراحة</div>';
+    h += '<div class="note" style="margin:0 0 10px">المدة من ١٠ دقائق لساعة، وبتتوقف عن استلام طلبات جديدة لحد ما ترجع.</div>';
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+       + [[10,'10 دقائق'],[15,'15 دقيقة'],[30,'30 دقيقة'],[60,'60 دقيقة']]
+           .map(o => '<button class="btn sm blue" data-shiftreq="break:'+o[0]+'">'+o[1]+'</button>').join('')
+       + '</div>';
+  }
+  h += '</section>';
+  box.innerHTML = h;
+}
+function openShift(){
+  S.view = 'shift';
+  ['orders','wallet','account','support','ann','radar','day'].forEach(function(v){
+    var el = document.getElementById('view-' + v); if(el) el.classList.add('hide');
+  });
+  var vs = document.getElementById('view-shift'); if(vs) vs.classList.remove('hide');
+  document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.nav === 'orders'); });
+  try{ renderShiftPanel(); }catch(e){}
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function closeShift(){
+  var vs = document.getElementById('view-shift'); if(vs) vs.classList.add('hide');
+  var vo = document.getElementById('view-orders'); if(vo) vo.classList.remove('hide');
+  S.view = 'orders';
+  try{ render(); }catch(e){}
 }
 
 /* ===== ملخص اليوم: كارت + شاشة ===== */
@@ -1797,6 +1890,7 @@ function render(){
     const n = listFor(t.k).length;
     return '<button class="tab '+(S.tab===t.k?'on':'')+'" data-tab="'+t.k+'">'+t.t+'<span class="n">'+arNum(n)+'</span></button>';
   }).join('');
+  try{ renderShiftPanel(); renderBreakBox(); }catch(e){}
 
   $('#list').innerHTML = tabOrders.length ? tabOrders.map(o => `
     <div class="card" data-open="${o.id}">
@@ -2584,6 +2678,8 @@ document.addEventListener('click', (e) => {
     }).catch(function(err){ alert(errText(err)); });
     return;
   }
+  const so = e.target.closest('[data-shiftopen]'); if(so){ openShift(); return; }
+  if(e.target.closest('#shiftBack')){ closeShift(); return; }
   const t = e.target.closest('[data-tab]'); if(t){ S.tab = t.dataset.tab; render(); return; }
   const c = e.target.closest('[data-open]'); if(c){ openDetail(c.dataset.open); return; }
   const a = e.target.closest('[data-act]'); if(a){ act(a.dataset.act); return; }
@@ -2598,6 +2694,7 @@ document.addEventListener('click', (e) => {
     $('#view-account').classList.toggle('hide', S.view !== 'account');
     $('#view-support').classList.toggle('hide', S.view !== 'support');
     const va = document.getElementById('view-ann'); if(va) va.classList.toggle('hide', S.view !== 'ann');
+    const vs = document.getElementById('view-shift'); if(vs) vs.classList.add('hide');
     const vra = document.getElementById('view-radar'); if(vra) vra.classList.toggle('hide', S.view !== 'radar');
     if(S.view === 'radar'){ loadOrders(); }
     if(S.view === 'ann'){ loadAnn(); }

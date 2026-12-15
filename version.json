@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 68,
-    "versionName": "1.65",
-    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.65-vc68.apk",
+    "versionCode": 70,
+    "versionName": "1.67",
+    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.67-vc70.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-15T20:10:44+02:00",
-    "md5": "6e468ab74be60dea5b7941722fb51909",
-    "bytes": 4202009,
-    "notes": "إرسال الموقع لايف للمندوب المتصل + إشعار «أنت متصل — الموقع شغال» (1.65)"
+    "publishedAt": "2026-12-15T20:27:59+02:00",
+    "md5": "61e2d384dba17b5a44a95e0b6b53eb3e",
+    "bytes": 4203096,
+    "notes": "تاب الشيفت لمد الشيفت (قبل نص ساعة من النهاية) + نقل طلب الاستراحة لتاب الدعم (1.67)"
   },
   "dash": {
     "build": "2026-12-15.53",
