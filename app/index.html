@@ -2256,20 +2256,50 @@ function startLocation(){
 }
 
 /* ============ gps / internet gate ============ */
+/* حالة الـ GPS الحقيقية: إذن التطبيق + مفتاح الموقع في الموبايل (من الأندرويد لو متاح) */
+let LOC_BAD_SINCE = 0;
+function locNative(){
+  try{
+    if(window.SfdNative && SfdNative.locStatus){
+      const j = SfdNative.locStatus();
+      if(j) return typeof j === 'string' ? JSON.parse(j) : j;
+    }
+  }catch(e){}
+  return null;
+}
+function gpsState(){
+  const nat = locNative();
+  const permDenied = (S.locState === 'denied') || !!(nat && nat.perm === 0);
+  const providerOff = !!(nat && nat.provider === false);
+  if(S.locState === 'ok' && !providerOff){ LOC_BAD_SINCE = 0; return {ok:true, why:'ok'}; }
+  if(!LOC_BAD_SINCE) LOC_BAD_SINCE = Date.now();
+  const waited = Date.now() - LOC_BAD_SINCE;
+  /* إذن مقفول أو مفتاح الموقع مقفول: تنبيه بعد ٤ ثواني. مجرد إننا لسه بنجيب أول قراءة: ٤٥ ثانية. */
+  const definite = permDenied || providerOff;
+  return {ok:false, why: permDenied ? 'denied' : (providerOff ? 'off' : 'waiting'),
+          problem: definite ? waited > 4000 : waited > 45000};
+}
 function checkGate(){
   if(!S.driver) return;
   const offline = navigator.onLine === false;
-  const noLoc = S.locState !== 'ok';
+  const gs = gpsState();
   const g = document.getElementById('gate');
   if(!g) return;
   reportAlert('net', offline);
-  reportAlert('gps', S.locState !== 'ok');
-  if(offline || noLoc){
+  reportAlert('gps', !gs.ok && gs.problem);
+  if(offline || !gs.ok){
     g.classList.add('on');
-    document.getElementById('gateTitle').textContent = offline ? 'الإنترنت مقفول' : (S.locState === 'denied' ? 'إذن الموقع مقفول' : 'الـ GPS مقفول');
+    document.getElementById('gateTitle').textContent = offline ? 'الإنترنت مقفول'
+      : gs.why === 'denied' ? 'إذن الموقع مقفول'
+      : gs.why === 'off' ? 'الـ GPS مقفول'
+      : 'بنحدد موقعك…';
     document.getElementById('gateDesc').textContent = offline
       ? 'شغّل الإنترنت (واي فاي أو بيانات) لعرض الطلبات وإرسال موقعك.'
-      : 'شغّل الـ GPS واسمح للتطبيق بالموقع لاستلام الطلبات وإرسال موقعك إلى الإدارة.';
+      : gs.why === 'denied'
+      ? 'اسمح للتطبيق بالوصول للموقع (أثناء استخدام التطبيق) من إعدادات الموقع.'
+      : gs.why === 'off'
+      ? 'شغّل الـ GPS من شريط الإعدادات السريع في الموبايل، وبعدها ارجع للتطبيق.'
+      : 'استنى لحظة — بنجيب موقعك من الـ GPS.';
     document.getElementById('gateLoc').classList.toggle('hide', offline);
     document.getElementById('gateNet').classList.toggle('hide', !offline);
   } else {
@@ -2553,15 +2583,19 @@ async function sendSupport(){
     alert(errText(e));
   }
 }
+/* تنبيهات الإدارة: بتتبعت لما الحالة تتغير فعلًا، وبتتصالح مع السيرفر أول ما التطبيق يفتح،
+   وبتعيد المحاولة لو الشبكة قطعت، عشان التنبيه ما يفضلش مفتوح في البورد من غير سبب. */
+const ALERT_SENT = {gps:null, net:null};   // null = لسه مش عارفين حالة السيرفر
+const ALERT_BUSY = {};
 function reportAlert(kind, problem){
-  if(!S.driver) return;
-  if(problem && !S.alerted[kind]){
-    S.alerted[kind] = true;
-    rpc('driver_report_alert', {p_token:S.token, p_kind:kind}).catch(function(){});
-  } else if(!problem && S.alerted[kind]){
-    S.alerted[kind] = false;
-    rpc('driver_clear_alert', {p_token:S.token, p_kind:kind}).catch(function(){});
-  }
+  if(!S.driver || !S.token) return;
+  problem = !!problem;
+  if(ALERT_SENT[kind] === problem || ALERT_BUSY[kind]) return;
+  ALERT_BUSY[kind] = true;
+  const fn = problem ? 'driver_report_alert' : 'driver_clear_alert';
+  rpc(fn, {p_token:S.token, p_kind:kind}).then(function(){
+    ALERT_SENT[kind] = problem;
+  }).catch(function(){}).then(function(){ ALERT_BUSY[kind] = false; });
 }
 function shrinkImg(file, maxW, q){
   return new Promise(function(res, rej){
@@ -3157,7 +3191,15 @@ document.getElementById('verGo').addEventListener('click', function(e){
   if(UPD) showUpdSheet();
   else { checkUpdate(); const m=document.getElementById('updMsg'); }
 });
-document.addEventListener('visibilitychange', function(){ if(!document.hidden){ checkUpdate(); tickClock(); } });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ checkUpdate(); tickClock();
+  /* رجع للتطبيق: نعتبر إننا بنجيب قراءة جديدة بدل ما نفتح تنبيه على حالة قديمة */
+  try{ LOC_BAD_SINCE = 0; if(S.token && navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(function(pos){
+      try{ S.loc = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy}; S.locState = 'ok'; }catch(e){}
+      try{ checkGate(); }catch(e){}
+    }, function(){ try{ checkGate(); }catch(e){} }, {enableHighAccuracy:true, timeout:15000, maximumAge:3000});
+  } }catch(e){}
+} });
 
 
 tickClock();
