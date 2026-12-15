@@ -190,6 +190,7 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
 .pweye:focus-visible{outline:2px solid #F5A200;outline-offset:2px}
 .pweye svg{width:20px;height:20px;display:block}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body data-app="shop">
 <div id="invoice" dir="rtl"></div>
@@ -225,7 +226,7 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
   <div class="obar" id="openBar"><span class="t" id="openTxt">المطعم مفتوح — بيوصلك طلبات جديدة</span><button id="openBtn">إغلاق المطعم</button></div>
   <div id="ptr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></div>
   <div class="wrap">
-    <div class="tabs" id="tabs"><button data-t="orders" class="on">الطلبات</button><button data-t="items">الأصناف والأسعار</button></div>
+    <div class="tabs" id="tabs"><button data-t="orders" class="on">الطلبات</button><button data-t="items">الأصناف والأسعار</button><button data-t="profile">بيانات المطعم</button></div>
     <div id="viewOrders">
     <div id="todayBar" style="font-size:11.5px;color:#6C7772;font-weight:700;margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap">
       <span id="todayDate"></span><span id="todayTime"></span>
@@ -248,6 +249,26 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
       <div class="ihead2"><b>أصناف المطعم وأسعارها</b><button class="btn" id="newItemBtn" style="padding:9px 13px;font-size:12px">+ صنف جديد</button></div>
       <div id="itemsList"></div>
       <div class="hint2">الأصناف دي هي نفسها اللي بتظهر في «+ طلب» وفي البورد، فأي تعديل هنا بيظهر هناك على طول. «إيقاف مؤقت» بيشيل الصنف من قائمة الطلب من غير ما يتمسح.</div>
+    </div>
+    <div id="viewProfile" class="hide">
+      <div class="ihead2"><b>بيانات المطعم أو المحل</b></div>
+      <label>اسم المطعم أو المحل</label><input id="pfName" placeholder="اسم المطعم">
+      <label>اللوجو</label>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        <img id="pfLogoPrev" alt="" style="width:66px;height:66px;border-radius:14px;object-fit:cover;border:1px solid #E7E1D3;background:#fff">
+        <button class="btn ghost" id="pfLogoBtn" style="padding:9px 13px;font-size:12px">اختيار صورة</button>
+        <input type="file" id="pfLogoFile" accept="image/*" style="display:none">
+      </div>
+      <label>العنوان</label><input id="pfArea" placeholder="الشارع / المنطقة">
+      <label>الوصف</label><textarea id="pfNotes" rows="3" placeholder="نبذة قصيرة تظهر للعميل"></textarea>
+      <label>اللوكيشن على الخريطة</label>
+      <div id="pfMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E7E1D3;margin-bottom:6px"></div>
+      <div class="hint2">اضغط على الخريطة أو حرّك العلامة لتحديد مكان المطعم بدقة.</div>
+      <div class="f2" style="margin-top:8px">
+        <div><label>خط العرض</label><input id="pfLat" dir="ltr" inputmode="decimal" placeholder="30.7865"></div>
+        <div><label>خط الطول</label><input id="pfLng" dir="ltr" inputmode="decimal" placeholder="31.0004"></div>
+      </div>
+      <button class="btn" id="pfSave" style="width:100%;justify-content:center;margin-top:12px">حفظ البيانات</button>
     </div>
     <footer><span dir="ltr" style="display:block;unicode-bidi:isolate;line-height:1.7">© 2026 Mr. Bassem Reda. All rights reserved.<br>Developed by Mr. Bassem Reda</span><span id="ver" style="display:block;font-size:10px;color:#B9C0BC;margin-top:2px"></span></footer>
   </div>
@@ -296,6 +317,7 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
 
 <div id="toast"></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const SB_URL = 'https://zstdrnxubdkxgcsufltp.supabase.co';
 const SB_KEY = 'sb_publishable_UiYOWL0tfua8hckIQqOF0A_RFoDVkf6';
@@ -348,7 +370,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.27';
+const SHOP_BUILD = '2026-12-15.28';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -709,13 +731,103 @@ document.addEventListener('touchend', async function(){
   finally{ PT.busy = false; setPtr(0); }
 }, {passive:true});
 
+/* ---------- بيانات المطعم ---------- */
+var PF = { shopId:null, logo:null, map:null, marker:null };
+async function loadProfile(){
+  try{
+    var p = await rpc('shop_profile', {p_token: S.token});
+    PF.shopId = p.shopId; PF.logo = p.logo || null;
+    document.getElementById('pfName').value = p.name || '';
+    document.getElementById('pfArea').value = p.area || '';
+    document.getElementById('pfNotes').value = p.notes || '';
+    document.getElementById('pfLat').value = p.lat != null ? p.lat : '';
+    document.getElementById('pfLng').value = p.lng != null ? p.lng : '';
+    var prev = document.getElementById('pfLogoPrev');
+    if(p.logo){ prev.src = p.logo; prev.style.display = 'block'; } else { prev.removeAttribute('src'); prev.style.display = 'none'; }
+    initProfileMap(p.lat, p.lng);
+  }catch(e){ toast(errText(e)); }
+}
+function initProfileMap(lat, lng){
+  if(typeof L === 'undefined') return;
+  var la = Number(lat) || 30.7865, ln = Number(lng) || 31.0004;
+  if(!PF.map){
+    PF.map = L.map('pfMap', {zoomControl:true}).setView([la, ln], lat ? 16 : 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(PF.map);
+    PF.marker = L.marker([la, ln], {draggable:true}).addTo(PF.map);
+    PF.marker.on('dragend', function(){ var c = PF.marker.getLatLng(); setPfLatLng(c.lat, c.lng); });
+    PF.map.on('click', function(ev){ PF.marker.setLatLng(ev.latlng); setPfLatLng(ev.latlng.lat, ev.latlng.lng); });
+  } else {
+    PF.map.setView([la, ln], lat ? 16 : 12);
+    PF.marker.setLatLng([la, ln]);
+  }
+  setTimeout(function(){ PF.map.invalidateSize(); }, 200);
+}
+function setPfLatLng(la, ln){
+  document.getElementById('pfLat').value = Number(la).toFixed(6);
+  document.getElementById('pfLng').value = Number(ln).toFixed(6);
+}
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id === 'pfLogoBtn'){ document.getElementById('pfLogoFile').click(); }
+});
+document.addEventListener('change', async function(e){
+  if(!e.target || e.target.id !== 'pfLogoFile') return;
+  var f = e.target.files && e.target.files[0]; if(!f) return;
+  try{
+    var url = await shrinkImage(f, 512);
+    PF.logo = url;
+    var prev = document.getElementById('pfLogoPrev');
+    prev.src = url; prev.style.display = 'block';
+  }catch(err){ toast('تعذّر قراءة الصورة'); }
+});
+function shrinkImage(file, maxW){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var im = new Image();
+      im.onload = function(){
+        var sc = Math.min(1, maxW / Math.max(im.width, im.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.86));
+      };
+      im.onerror = rej; im.src = fr.result;
+    };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('click', async function(e){
+  if(!e.target || e.target.id !== 'pfSave') return;
+  var name = (document.getElementById('pfName').value || '').trim();
+  if(name.length < 2){ toast('اكتب اسم المطعم أو المحل'); return; }
+  var body = {
+    name: name,
+    area: (document.getElementById('pfArea').value || '').trim(),
+    notes: (document.getElementById('pfNotes').value || '').trim(),
+    lat: (document.getElementById('pfLat').value || '').trim(),
+    lng: (document.getElementById('pfLng').value || '').trim()
+  };
+  if(PF.logo) body.logo = PF.logo;
+  var btn = e.target; btn.disabled = true; btn.textContent = 'بيتحفظ…';
+  try{
+    var p = await rpc('shop_update_profile', {p_token: S.token, p: body});
+    PF.logo = p.logo || PF.logo;
+    document.getElementById('shopName').textContent = p.name || name;
+    toast('تم حفظ بيانات المطعم');
+  }catch(err){ toast(errText(err)); }
+  btn.disabled = false; btn.textContent = 'حفظ البيانات';
+});
+
 /* ---------- الأصناف ---------- */
 let ITEMS = [], EDIT_ITEM = null;
 function switchTab(t){
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === t); });
   document.getElementById('viewOrders').classList.toggle('hide', t !== 'orders');
   document.getElementById('viewItems').classList.toggle('hide', t !== 'items');
+  var vp = document.getElementById('viewProfile');
+  if(vp) vp.classList.toggle('hide', t !== 'profile');
   if(t === 'items') loadItems();
+  if(t === 'profile') loadProfile();
 }
 async function loadItems(){
   try{ ITEMS = await rpc('shop_items_list', {p_token:S.token}) || []; }catch(e){ ITEMS = []; }
