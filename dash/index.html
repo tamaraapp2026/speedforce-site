@@ -306,7 +306,7 @@ header .brandNarrow{display:none;flex:none}
 <link rel="stylesheet" href="../theme/sfd-tokens.css?v=47">
 <link rel="stylesheet" href="../theme/app-theme.css?v=47">
 <style id="pwEyeCss">
-.pwwrap{position:relative;display:block}
+.pwwrap{position:relative;display:block;flex:1 1 auto;min-width:0}
 .pwwrap>input{width:100%;box-sizing:border-box}
 .pweye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;border:0;background:transparent;border-radius:9px;cursor:pointer;color:#6C7772;padding:0;line-height:0;z-index:2}
 .pweye:hover{background:rgba(9,22,19,.07)}
@@ -3002,7 +3002,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.52';
+const DASH_BUILD = '2026-12-15.53';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
