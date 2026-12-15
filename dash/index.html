@@ -1598,7 +1598,7 @@ async function loadTickets(){
     const cls = t.status === 'open' ? 'ready' : (t.status === 'replying' ? '' : 'rejected');
     return '<div class="drow" data-tk="' + esc(t.id) + '" style="cursor:pointer">'
       + '<div class="av">' + esc((t.code||'#')) + '</div>'
-      + '<div class="main"><div class="nm">' + esc(t.customerName || t.phone || 'عميل') + ' · ' + esc(t.kind||'استفسار') + '</div>'
+      + '<div class="main"><div class="nm">' + (t.fromShop ? '<span class="chip" style="background:#EEF3FF;color:#1E6BFF;margin-inline-end:6px">من محل</span>' : '') + esc(t.shopName || t.customerName || t.phone || 'عميل') + ' · ' + esc(t.kind||'استفسار') + '</div>'
       + '<div class="st">' + esc((t.body||'').slice(0,80)) + '</div>'
       + '<div class="st" style="margin-top:3px;font-size:11.5px;color:#97A09B">' + (t.msgCount||0) + ' رسالة · ' + (t.phone||'') + '</div></div>'
       + '<span class="chip ' + cls + '">' + st + '</span></div>';
@@ -3238,7 +3238,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.63';
+const DASH_BUILD = '2026-12-15.64';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
