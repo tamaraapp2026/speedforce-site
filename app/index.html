@@ -597,6 +597,18 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#FFCD0A}
 @media (prefers-reduced-motion: reduce){.vIn{animation:none}}
 </style>
 <link rel="stylesheet" href="sfd-tokens.css">
+<style>
+/* eye toggle inside the password field (RTL: sits on the left, the field's end) */
+.pwin{position:relative;display:block}
+.pwin input{padding-left:52px}
+.eyebtn{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;
+  align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);border-radius:12px;
+  cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:color .15s,background .15s}
+.eyebtn:active{background:var(--soft)}
+.eyebtn:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.eyebtn svg{width:22px;height:22px;display:block;pointer-events:none}
+.eyebtn[aria-pressed="true"]{color:var(--ink)}
+</style>
 </head>
 <body data-app="driver">
 <div id="splash" aria-hidden="true">
@@ -623,7 +635,7 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#FFCD0A}
   </div>
   <div class="err" id="loginErr"></div>
   <div class="field"><label>رقم الموبايل</label><input id="u" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
-  <div class="field"><label>كلمة السر</label><input id="p" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر"></div>
+  <div class="field pwwrap"><label>كلمة السر</label><div class="pwin"><input id="p" type="password" autocomplete="current-password" placeholder="اكتب كلمة السر"><button type="button" class="eyebtn" id="pwEye" aria-label="إظهار كلمة السر" aria-pressed="false" title="إظهار كلمة السر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.6 5.8 12 5.8 21.8 12 21.8 12 18.4 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></button></div></div>
   <label class="keep"><input id="keep" type="checkbox" checked><span>البقاء متصلاً</span></label>
   <button class="btn primary" id="loginBtn" style="margin-top:10px">دخول</button>
   <div class="foot">Speed Force Delivery · مندوبين</div>
@@ -3442,5 +3454,27 @@ document.addEventListener('touchcancel', function(){ if(PTR.on){ PTR.on = false;
   </div>
 </div>
 
+<script>
+(function(){
+  var btn=document.getElementById('pwEye'), inp=document.getElementById('p');
+  if(!btn||!inp) return;
+  var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.6 5.8 12 5.8 21.8 12 21.8 12 18.4 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>';
+  var EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.6 5.8 12 5.8c1.55 0 2.95.35 4.15.92M21.8 12s-3.4 6.2-9.8 6.2c-1.55 0-2.95-.35-4.15-.92"/><path d="M4.2 19.8 19.8 4.2"/><circle cx="12" cy="12" r="3.1"/></svg>';
+  function set(show){
+    inp.type = show ? 'text' : 'password';
+    btn.innerHTML = show ? EYE_OFF : EYE;
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    var lbl = show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر';
+    btn.setAttribute('aria-label', lbl);
+    btn.setAttribute('title', lbl);
+    try{ inp.focus(); var v=inp.value; inp.setSelectionRange(v.length, v.length); }catch(e){}
+  }
+  btn.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation();
+    set(inp.type === 'password');
+  });
+  set(false);
+})();
+</script>
 </body>
 </html>
