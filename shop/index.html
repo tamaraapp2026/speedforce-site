@@ -414,7 +414,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.37';
+const SHOP_BUILD = '2026-12-15.38';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -522,6 +522,17 @@ function shopSlugFromUrl(){
   }catch(e){}
   try{ return localStorage.getItem(K_SLUG) || ''; }catch(e){ return ''; }
 }
+function applyKind(k){
+  const kind = (String(k || '').toLowerCase() === 'shop') ? 'shop' : 'restaurant';
+  S.kind = kind;
+  document.documentElement.setAttribute('data-kind', kind);
+  const it = document.querySelector('#tabs [data-t="items"]');
+  if(it) it.textContent = kind === 'shop' ? 'المنتجات والمخزون' : 'قائمة المطعم';
+  const pr = document.querySelector('#tabs [data-t="profile"]');
+  if(pr) pr.textContent = kind === 'shop' ? 'بيانات المحل' : 'بيانات المطعم';
+  const ttl = document.getElementById('itemTitle');
+  if(ttl && !EDIT_ITEM) ttl.textContent = kind === 'shop' ? 'منتج جديد' : 'صنف جديد';
+}
 function applyBrand(b){
   if(!b) return;
   const color = /^#[0-9a-f]{6}$/i.test(String(b.brandColor || '')) ? b.brandColor : '';
@@ -555,6 +566,7 @@ async function refresh(){
     S.shop = {id: me.shopId, name: me.name, area: me.area, fee: me.fee, prepMins: me.prepMins, open: me.open !== false,
               slug: me.slug || '', logo: me.logo || '', brandColor: me.brandColor || ''};
     applyBrand({name: me.name, logo: me.logo, brandColor: me.brandColor});
+    applyKind(me.kind);
     renderOpen();
     $('#shopName').textContent = me.name || '—';
     const arr = await rpc('shop_orders', {p_token:S.token}) || [];
