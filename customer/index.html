@@ -3047,6 +3047,7 @@ function supTime(ms){
 async function openSupport(orderId){
   SUP.orderId = orderId || (S.openOrder && S.openOrder.id) || null;
   SUP.kind = SUP.orderId ? 'order' : 'other';
+  SUP.imgs = [];
   openSheet('supSheet');
   $('#supBody').innerHTML = '<div class="skel" style="height:140px"></div>';
   try{ SUP.cfg = await rpc('customer_support_config', {}); }catch(e){ SUP.cfg = {calls:false, messages:true, phone:''}; }
@@ -3068,6 +3069,9 @@ function renderSupport(){
       + '</div>'
       + (SUP.orderId ? '<div style="font-size:12px;font-weight:800;color:#6C7772;margin:0 2px 8px">' + TXT('مرتبط بالطلب ','Linked to order ') + esc((S.openOrder && S.openOrder.code) || '') + '</div>' : '')
       + '<textarea id="supMsg" placeholder="' + TXT('اكتب المشكلة بالتفصيل (١٠ حروف على الأقل)','Describe the problem (at least 10 characters)') + '" style="width:100%;min-height:96px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;outline:none;font-weight:600;font-family:inherit"></textarea>'
+      + '<div id="supThumbs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"></div>'
+      + '<input type="file" id="supImg" accept="image/*" multiple style="display:none">'
+      + '<button type="button" id="supImgBtn" style="width:100%;margin-top:10px;background:#fff;border:1.5px dashed #C9C2B2;border-radius:13px;padding:11px;font-size:13px;font-weight:800;color:#6C7772">' + TXT('إضافة صورة (اختياري)','Add a photo (optional)') + '</button>'
       + '<div class="err" id="supErr" style="color:#B42318;font-size:13px;font-weight:700;margin-top:8px;min-height:18px"></div>'
       + '<button class="btn" id="supSend" style="width:100%;margin-top:6px">' + TXT('إرسال','Send') + '</button>';
   } else if(!c.calls){
@@ -3078,6 +3082,12 @@ function renderSupport(){
   const kd = $('#supKinds');
   if(kd) kd.addEventListener('click', function(e){ const b = e.target.closest('[data-supkind]'); if(!b) return; SUP.kind = b.dataset.supkind; document.querySelectorAll('#supKinds .chip').forEach(function(x){ x.classList.toggle('on', x === b); }); });
   const sb = $('#supSend'); if(sb) sb.addEventListener('click', sendTicket);
+  const ib = $('#supImgBtn'), fi = $('#supImg');
+  if(ib && fi){
+    ib.addEventListener('click', function(){ fi.click(); });
+    fi.addEventListener('change', function(){ addTicketImages(fi.files); fi.value = ''; });
+  }
+  renderThumbs();
 }
 async function loadTickets(){
   try{ SUP.tickets = await rpc('customer_tickets', {p_token: S.token}) || []; }
@@ -3096,8 +3106,46 @@ async function loadTickets(){
       + '<div style="display:flex;align-items:center;gap:8px"><b style="font-size:13px">#' + esc(t.code) + '</b>'
       + '<span class="pill ' + stc + '" style="font-size:10.5px">' + esc(SUP_ST[t.status] || t.status) + '</span>'
       + '<span style="font-size:11px;color:#8C8471;margin-inline-start:auto">' + supTime(t.createdAt) + '</span></div>'
+      + ((t.images && t.images.length) ? '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">' + t.images.map(function(src){ return '<img src="' + src + '" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">'; }).join('') + '</div>' : '')
       + msgs + '</div>';
   }).join('');
+}
+function renderThumbs(){
+  const box = $('#supThumbs'); if(!box) return;
+  box.innerHTML = (SUP.imgs || []).map(function(src, i){
+    return '<span style="position:relative;display:inline-block"><img src="' + src + '" style="width:62px;height:62px;object-fit:cover;border-radius:12px;border:1.5px solid var(--line)">'
+      + '<button type="button" data-delimg="' + i + '" style="position:absolute;top:-6px;inset-inline-end:-6px;width:20px;height:20px;border-radius:50%;background:#B42318;color:#fff;border:0;font-size:12px;font-weight:900;line-height:1">×</button></span>';
+  }).join('');
+}
+document.addEventListener('click', function(e){
+  const d = e.target.closest('[data-delimg]'); if(!d) return;
+  SUP.imgs.splice(Number(d.dataset.delimg), 1); renderThumbs();
+});
+function addTicketImages(files){
+  if(!files || !files.length) return;
+  SUP.imgs = SUP.imgs || [];
+  const room = 3 - SUP.imgs.length;
+  if(room <= 0){ toast(TXT('الحد الأقصى ٣ صور','Maximum 3 photos')); return; }
+  Array.from(files).slice(0, room).forEach(function(f){
+    if(!/^image\//.test(f.type)) return;
+    const rd = new FileReader();
+    rd.onload = function(){
+      const img = new Image();
+      img.onload = function(){
+        try{
+          const max = 900, sc = Math.min(1, max / Math.max(img.width, img.height));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          SUP.imgs.push(cv.toDataURL('image/jpeg', 0.72));
+          renderThumbs();
+        }catch(e){ toast(TXT('مش قادر أقرأ الصورة','Could not read the photo')); }
+      };
+      img.onerror = function(){ toast(TXT('الملف مش صورة مقروءة','That file is not a readable image')); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
 }
 async function sendTicket(){
   const box = $('#supMsg'), err = $('#supErr'), btn = $('#supSend');
@@ -3106,8 +3154,9 @@ async function sendTicket(){
   if(body.length < 10){ if(err) err.textContent = TXT('اكتب ١٠ حروف على الأقل.','Write at least 10 characters.'); return; }
   if(btn){ btn.disabled = true; btn.textContent = TXT('بيبعت…','Sending…'); }
   try{
-    const r = await rpc('customer_ticket_create', {p_token: S.token, p_kind: SUP.kind, p_body: body, p_order: SUP.orderId, p_images: []});
+    const r = await rpc('customer_ticket_create', {p_token: S.token, p_kind: SUP.kind, p_body: body, p_order: SUP.orderId, p_images: (SUP.imgs || [])});
     if(box) box.value = '';
+    SUP.imgs = []; renderThumbs();
     toast(TXT('تم إرسال التذكرة رقم ','Ticket sent: ') + (r && r.code ? '#' + r.code : ''));
     await loadTickets();
   }catch(e){
