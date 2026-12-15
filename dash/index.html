@@ -295,6 +295,14 @@ header .brandNarrow{display:none;flex:none}
 </style>
 <link rel="stylesheet" href="../theme/sfd-tokens.css?v=47">
 <link rel="stylesheet" href="../theme/app-theme.css?v=47">
+<style id="pwEyeCss">
+.pwwrap{position:relative;display:block}
+.pwwrap>input{width:100%;box-sizing:border-box}
+.pweye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;border:0;background:transparent;border-radius:9px;cursor:pointer;color:#6C7772;padding:0;line-height:0;z-index:2}
+.pweye:hover{background:rgba(9,22,19,.07)}
+.pweye:focus-visible{outline:2px solid #F5A200;outline-offset:2px}
+.pweye svg{width:20px;height:20px;display:block}
+</style>
 </head>
 <body data-app="dashboard">
 
@@ -2316,7 +2324,7 @@ function shopCopy(id){
     + '<div class="hint">الرابط بيفتح على محل «' + esc(s.name || '') + '» بس، وبعديه الدخول برقم الموبايل وكلمة السر — اللي معاه الرابط لوحده مايقدرش يدخل. والمحل مايشوفش غير طلباته.</div>'
     + '<div class="f2" style="margin-top:8px">'
     + '<div class="f"><label>رقم حساب المطعم</label><input id="cpPhone" dir="ltr" value="' + esc(phone) + '" placeholder="01xxxxxxxxx"></div>'
-    + '<div class="f"><label>' + (s.hasAccount ? 'كلمة سر جديدة (اختياري)' : 'كلمة السر') + '</label><input id="cpPass" placeholder="٨ حروف أو أرقام على الأقل"></div>'
+    + '<div class="f"><label>' + (s.hasAccount ? 'كلمة سر جديدة (اختياري)' : 'كلمة السر') + '</label><input id="cpPass" type="password" placeholder="٨ حروف أو أرقام على الأقل"></div>'
     + '</div>'
     + '<div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" data-cpsave="' + esc(s.id) + '">حفظ الحساب</button></div>'
     + '</div>');
@@ -2336,7 +2344,7 @@ function shopAccount(id){
   openModal('<div class="sh"><h3>' + esc(s.name) + ' · حساب الدخول</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
     + '<div class="sb">'
     + '<div class="f"><label>رقم الموبايل الذي يدخل به المطعم</label><input id="saPhone" dir="ltr" value="' + esc(s.accountPhone || s.phone || '') + '" placeholder="01xxxxxxxxx"></div>'
-    + '<div class="f"><label>' + (s.hasAccount ? 'كلمة سر جديدة (اتركها فارغة للإبقاء على الحالية)' : 'كلمة السر') + '</label><input id="saPass" placeholder="٨ حروف أو أرقام على الأقل"></div>'
+    + '<div class="f"><label>' + (s.hasAccount ? 'كلمة سر جديدة (اتركها فارغة للإبقاء على الحالية)' : 'كلمة السر') + '</label><input id="saPass" type="password" placeholder="٨ حروف أو أرقام على الأقل"></div>'
     + '<div class="row-btns"><button class="btn" data-shopaccsave="' + esc(s.id) + '">حفظ الحساب</button></div>'
     + (s.hasAccount ? '<div class="row-btns"><button class="btn ghost" data-shopaccactive="' + esc(s.id) + '|' + (s.accountActive ? '0' : '1') + '">' + (s.accountActive ? 'إيقاف حساب الدخول' : 'تشغيل حساب الدخول') + '</button></div>' : '')
     + '<div class="hint">المطعم يدخل بهذا الرقم وكلمة السر على تطبيق المطاعم والمحلات، ولا يرى إلا طلباته هو.</div>'
@@ -2457,7 +2465,7 @@ function driverProfile(id){
     </div>
     <input type="file" accept="image/*" id="docFile" style="display:none">
     <div data-pc="1" class="f" style="margin-top:10px"><label>تغيير كلمة السر</label>
-      <div style="display:flex;gap:8px"><input id="np_${id}" placeholder="كلمة سر جديدة" style="flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE">
+      <div style="display:flex;gap:8px"><input id="np_${id}" type="password" placeholder="كلمة سر جديدة" style="flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE">
       <button class="btn sm" data-setpass="${id}">حفظ</button></div></div>
     <div class="row-btns">
       <button class="btn ghost" data-toggle="${id}">${d.active===false?'تشغيل الحساب':'إيقاف الحساب'}</button>
@@ -2762,7 +2770,7 @@ $('#addDriverBtn').addEventListener('click', () => {
       <div class="f"><label>رقم موبايل آخر</label><input id="d_phone2" type="tel" inputmode="tel" placeholder="اختياري"></div>
     </div>
     <div class="f2">
-      <div class="f"><label>كلمة السر</label><input id="d_pass" placeholder="٨ حروف وأرقام على الأقل"></div>
+      <div class="f"><label>كلمة السر</label><input id="d_pass" type="password" placeholder="٨ حروف وأرقام على الأقل"></div>
       <div class="f"><label>نوع المركبة</label><select id="d_vehicle"><option value="">بدون</option><option>سيارة</option><option>دراجة نارية</option><option>اسكوتر</option><option>دراجة هوائية</option><option>غير ذلك</option></select></div>
     </div>
     <div class="f" id="d_vehicleOtherWrap" style="display:none"><label>اكتب نوع المركبة</label><input id="d_vehicleOther" placeholder="مثال: توك توك"></div>
@@ -2826,7 +2834,7 @@ $('#addStaffBtn').addEventListener('click', () => {
   <div class="sb">
     <div class="f"><label>الاسم</label><input id="s_name" placeholder="اسم الموظف"></div>
     <div class="f"><label>رقم الموبايل (اللي يدخل بيه)</label><input id="s_phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-    <div class="f"><label>كلمة السر</label><input id="s_pass" placeholder="٨ حروف وأرقام على الأقل"></div>
+    <div class="f"><label>كلمة السر</label><input id="s_pass" type="password" placeholder="٨ حروف وأرقام على الأقل"></div>
     <div class="hint">يستطيع الموظف عرض الطلبات والمندوبين والخريطة، وإضافة الطلبات وتوزيعها. إدارة المندوبين وحسابات الموظفين من صلاحيات الأدمن فقط.</div>
     <div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" id="saveStaff">حفظ</button></div>
   </div>`);
@@ -2894,7 +2902,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.48';
+const DASH_BUILD = '2026-12-15.49';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
@@ -3042,6 +3050,55 @@ checkDashUpdate(); setInterval(checkDashUpdate, 120000);
 
 applyLang();
 document.getElementById('langBtn').addEventListener('click', function(){ setLang(lang()==='en'?'ar':'en'); });
+</script>
+<script id="pwEyeJs">
+(function(){
+  if(window.pwEyeReady) return; window.pwEyeReady = true;
+  var OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.9 12S5.5 5.6 12 5.6 22.1 12 22.1 12 18.5 18.4 12 18.4 1.9 12 1.9 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>';
+  var OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 3.2 20.8 20.8"/><path d="M10.7 6.2A9.9 9.9 0 0 1 12 6.1c6.5 0 10.1 5.9 10.1 5.9a17.2 17.2 0 0 1-3.4 3.9"/><path d="M6.6 7.8A16.6 16.6 0 0 0 1.9 12s3.6 5.9 10.1 5.9a10 10 0 0 0 4.1-.9"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg>';
+  function attach(inp){
+    if(!inp || inp.getAttribute('data-pweye')==='1' || inp.type!=='password') return;
+    inp.setAttribute('data-pweye','1');
+    var wrap=document.createElement('span');
+    wrap.className='pwwrap';
+    if(inp.style.flex){ wrap.style.flex=inp.style.flex; inp.style.flex='1 1 auto'; }
+    if(inp.style.marginTop){ wrap.style.marginTop=inp.style.marginTop; inp.style.marginTop='0'; }
+    if(inp.style.marginBottom){ wrap.style.marginBottom=inp.style.marginBottom; inp.style.marginBottom='0'; }
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+    inp.style.setProperty('padding-inline-end','46px','important');
+    var b=document.createElement('button');
+    b.type='button'; b.className='pweye'; b.innerHTML=OFF;
+    b.setAttribute('aria-label','إظهار كلمة السر');
+    b.setAttribute('aria-pressed','false');
+    b.setAttribute('title','إظهار كلمة السر');
+    b.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      b.innerHTML = show ? OPEN : OFF;
+      b.setAttribute('aria-pressed', show ? 'true' : 'false');
+      var lbl = show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر';
+      b.setAttribute('aria-label', lbl); b.setAttribute('title', lbl);
+      try{ var v=inp.value; inp.focus({preventScroll:true}); inp.value=''; inp.value=v; }catch(_){}
+    });
+    wrap.appendChild(b);
+  }
+  function scan(root){
+    try{
+      if(root.nodeType===1 && root.matches && root.matches('input[type="password"]')) attach(root);
+      if(root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll('input[type="password"]'), attach);
+    }catch(e){}
+  }
+  scan(document);
+  document.addEventListener('DOMContentLoaded', function(){ scan(document); });
+  try{
+    new MutationObserver(function(ms){
+      for(var i=0;i<ms.length;i++){ var an=ms[i].addedNodes; if(!an) continue;
+        for(var j=0;j<an.length;j++){ if(an[j].nodeType===1) scan(an[j]); } }
+    }).observe(document.documentElement, {childList:true, subtree:true});
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
