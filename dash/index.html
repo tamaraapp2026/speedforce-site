@@ -2564,8 +2564,8 @@ function driverProfile(id){
       }).join('')}
     </div>
     <input type="file" accept="image/*" id="docFile" style="display:none">
-    <div data-pc="1" class="row-btns" style="margin-top:10px"><button class="btn ghost" data-setpass="${id}">تغيير كلمة السر</button></div>
     <div class="row-btns">
+      <button class="btn ghost" data-setpass="${id}">كلمة السر</button>
       <button class="btn ghost" data-toggle="${id}">${d.active===false?'تشغيل الحساب':'إيقاف الحساب'}</button>
       ${isAdmin()?`<button class="btn ghost" data-kill="${id}">إنهاء الجلسات</button>`:''}
       <button class="btn danger" data-del-driver="${id}">حذف المندوب</button>
@@ -3011,7 +3011,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.55';
+const DASH_BUILD = '2026-12-15.56';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
