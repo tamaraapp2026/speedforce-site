@@ -389,6 +389,7 @@ header .brandNarrow{display:none;flex:none}
       <button class="tb" data-pg="cust">طلبات العملاء <span class="badge hide" id="bCust">0</span></button>
       <button class="tb adminOnly" data-pg="staff">الموظفين</button>
       <button class="tb" data-pg="support">الدعم <span class="badge hide" id="bSupport">0</span></button>
+      <button class="tb" data-pg="tickets">تذاكر الدعم <span class="badge hide" id="bTickets">0</span></button>
       <button class="tb" data-pg="shifts">الشفتات</button>
       <button class="tb" data-pg="req">طلبات المد <span class="badge hide" id="bReq">0</span></button>
       <button class="tb" data-pg="ann">الإعلانات</button>
@@ -604,6 +605,22 @@ header .brandNarrow{display:none;flex:none}
       <div class="panel" style="margin-top:14px">
         <div class="ph"><h3>خريطة النطاق</h3><div class="sp"></div><span class="hint">اضغط على الخريطة لالتقاط الإحداثيات</span></div>
         <div id="areaMap" style="height:380px;border-radius:14px"></div>
+      </div>
+    </div>
+
+    <div id="pgTickets" class="hide">
+      <div class="panel">
+        <div class="ph"><h3>تذاكر الدعم</h3><div class="sp"></div><button class="btn sm ghost" id="tkRefresh">تحديث</button></div>
+        <div id="tkList"><div class="empty">جارٍ التحميل…</div></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="ph"><h3>إعدادات الدعم</h3></div>
+        <div class="f2">
+          <div class="f"><label>الاتصال</label><select id="supCall"><option value="on">مفعّل</option><option value="off">مقفول</option></select></div>
+          <div class="f"><label>الرسائل</label><select id="supMsg"><option value="on">مفعّل</option><option value="off">مقفول</option></select></div>
+        </div>
+        <div class="f"><label>رقم الدعم</label><input id="supPhone" dir="ltr" placeholder="01xxxxxxxxx"></div>
+        <div class="row-btns"><button class="btn primary" id="supSave">حفظ الإعدادات</button></div>
       </div>
     </div>
 
@@ -1567,6 +1584,91 @@ async function loadWallets(){
   try{ S.wallets = await rpc('staff_wallets', {p_token:S.token}) || []; }catch(e){ S.wallets = S.wallets || []; }
   renderWallets();
 }
+var TICKETS = [];
+async function loadTickets(){
+  const box = document.getElementById('tkList'); if(!box) return;
+  try{
+    TICKETS = await rpc('staff_tickets_list', {p_token:S.token}) || [];
+  }catch(e){ box.innerHTML = '<div class="empty">' + esc(errText(e)) + '</div>'; return; }
+  const open = TICKETS.filter(function(t){ return t.status === 'open'; }).length;
+  const b = document.getElementById('bTickets');
+  if(b){ b.textContent = open; b.classList.toggle('hide', !open); }
+  box.innerHTML = TICKETS.length ? TICKETS.map(function(t){
+    const st = t.status === 'open' ? 'جديدة' : (t.status === 'replying' ? 'جاري الرد' : 'مغلقة');
+    const cls = t.status === 'open' ? 'ready' : (t.status === 'replying' ? '' : 'rejected');
+    return '<div class="drow" data-tk="' + esc(t.id) + '" style="cursor:pointer">'
+      + '<div class="av">' + esc((t.code||'#')) + '</div>'
+      + '<div class="main"><div class="nm">' + esc(t.customerName || t.phone || 'عميل') + ' · ' + esc(t.kind||'استفسار') + '</div>'
+      + '<div class="st">' + esc((t.body||'').slice(0,80)) + '</div>'
+      + '<div class="st" style="margin-top:3px;font-size:11.5px;color:#97A09B">' + (t.msgCount||0) + ' رسالة · ' + (t.phone||'') + '</div></div>'
+      + '<span class="chip ' + cls + '">' + st + '</span></div>';
+  }).join('') : '<div class="empty">لا توجد تذاكر دعم</div>';
+}
+async function openTicket(id){
+  try{
+    const t = await rpc('staff_ticket_get', {p_token:S.token, p_ticket:id});
+    const msgs = (t.messages||[]).map(function(m){
+      const mine = m.author === 'staff';
+      return '<div style="margin:8px 0;display:flex;' + (mine?'justify-content:flex-start':'justify-content:flex-end') + '">'
+        + '<div style="max-width:78%;background:' + (mine?'#F1EADC':'#fff') + ';border:1px solid var(--line);border-radius:12px;padding:10px 12px">'
+        + '<div style="font-size:11px;color:#97A09B;margin-bottom:4px">' + esc(m.authorName || (mine?'الإدارة':'العميل')) + '</div>'
+        + '<div style="font-size:13.5px;line-height:1.7">' + esc(m.body||'') + '</div></div></div>';
+    }).join('');
+    openModal('<div class="ph"><h3>' + esc(t.code||'') + ' · ' + esc(t.customerName||'') + '</h3><div class="sp"></div><button class="btn ghost sm" data-close="1">إغلاق</button></div>'
+      + '<div class="f"><label>التذكرة</label><div style="background:#FBF7EE;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.7">' + esc(t.body||'') + '</div></div>'
+      + '<div style="max-height:280px;overflow:auto;margin:10px 0">' + (msgs || '<div class="hint">لا توجد رسائل بعد</div>') + '</div>'
+      + '<div class="f"><label>ردك</label><textarea id="tkReply" rows="3" placeholder="اكتب ردك للعميل…"></textarea></div>'
+      + '<div class="row-btns"><button class="btn primary" id="tkSend" data-id="' + esc(t.id) + '">إرسال الرد</button>'
+      + (t.status !== 'closed' ? '<button class="btn ghost" id="tkClose" data-id="' + esc(t.id) + '">إغلاق التذكرة</button>' : '') + '</div>');
+  }catch(e){ alert(errText(e)); }
+}
+async function loadSupportSettings(){
+  try{
+    const s2 = await rpc('staff_support_get', {p_token:S.token}) || {};
+    const c = document.getElementById('supCall'), m = document.getElementById('supMsg'), ph = document.getElementById('supPhone');
+    if(c) c.value = (s2.support_calls === 'off' ? 'off' : 'on');
+    if(m) m.value = (s2.support_messages === 'off' ? 'off' : 'on');
+    if(ph) ph.value = s2.support_phone || '';
+  }catch(e){}
+}
+document.addEventListener('click', async function(e){
+  const t = e.target; if(!t) return;
+  if(t.id === 'tkRefresh'){ loadTickets(); return; }
+  if(t.id === 'supSave'){
+    t.disabled = true; t.textContent = 'بيتحفظ…';
+    try{
+      await rpc('staff_set_support', {p_token:S.token, p:{
+        support_calls: document.getElementById('supCall').value,
+        support_messages: document.getElementById('supMsg').value,
+        support_phone: (document.getElementById('supPhone').value||'').trim()}});
+      alert('تم حفظ إعدادات الدعم');
+    }catch(err){ alert(errText(err)); }
+    t.disabled = false; t.textContent = 'حفظ الإعدادات'; return;
+  }
+  if(t.id === 'tkSend'){
+    const box = document.getElementById('tkReply'); const body = (box && box.value || '').trim();
+    if(!body){ alert('اكتب الرد الأول.'); return; }
+    t.disabled = true; t.textContent = 'بيتبعت…';
+    try{
+      await rpc('staff_ticket_reply', {p_token:S.token, p_ticket:t.getAttribute('data-id'), p_body:body});
+      document.getElementById('modal').classList.remove('on');
+      loadTickets();
+    }catch(err){ alert(errText(err)); t.disabled = false; t.textContent = 'إرسال الرد'; }
+    return;
+  }
+  if(t.id === 'tkClose'){
+    if(!confirm('إغلاق التذكرة؟')) return;
+    const note = prompt('ملاحظة الإغلاق (اختياري):', '') || '';
+    try{
+      await rpc('staff_ticket_close', {p_token:S.token, p_ticket:t.getAttribute('data-id'), p_note:note});
+      document.getElementById('modal').classList.remove('on');
+      loadTickets();
+    }catch(err){ alert(errText(err)); }
+    return;
+  }
+  const row = t.closest && t.closest('[data-tk]');
+  if(row && !t.closest('#modal')){ openTicket(row.getAttribute('data-tk')); }
+});
 function renderWallets(){
   const box = document.getElementById('walletList'); if(!box) return;
   const list = S.wallets || [];
@@ -1616,7 +1718,7 @@ function goPage(pg){
   S.page = pg;
   document.querySelectorAll('.tb').forEach(b => b.classList.toggle('on', b.dataset.pg === pg));
   try{ sessionStorage.setItem('sfdTab', pg); }catch(e){}
-  const map = {main:'pgMain', drivers:'pgDrivers', cust:'pgCust', shops:'pgShops', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', req:'pgReq', ann:'pgAnn', areas:'pgAreas', log:'pgLog', settings:'pgSettings'};
+  const map = {main:'pgMain', drivers:'pgDrivers', cust:'pgCust', shops:'pgShops', staff:'pgStaff', support:'pgSupport', shifts:'pgShifts', req:'pgReq', ann:'pgAnn', areas:'pgAreas', tickets:'pgTickets', log:'pgLog', settings:'pgSettings'};
   Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if(el) el.classList.toggle('hide', k !== pg); });
   if(pg==='drivers'){ renderDrvTable(); }
   if(pg==='staff'){ renderStaffTable(); }
@@ -1627,6 +1729,7 @@ function goPage(pg){
   if(pg==='shops'){ loadShops(); }
   if(pg==='ann'){ loadAnn(); }
   if(pg==='areas'){ initAreaMap(); renderAreas(); loadZone(); }
+  if(pg==='tickets'){ loadTickets(); loadSupportSettings(); }
   if(pg==='log'){ loadAudit(); }
   if(pg==='settings'){ loadSettings(); loadAlertLog(); }
 }
@@ -3135,7 +3238,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.62';
+const DASH_BUILD = '2026-12-15.63';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
