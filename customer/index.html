@@ -1487,6 +1487,7 @@ function showScreen(id){
     if(el) el.classList.toggle('hide', k !== id);
   });
   window.scrollTo(0,0);
+  if(window.__eyeReset && (id === 'login' || id === 'signup')) window.__eyeReset();
   if(window.__sfdHideSplash) window.__sfdHideSplash();
 }
 const liPhone = $('#liPhone'), liPass = $('#liPass'), liErr = $('#liErr'), liBtn = $('#liBtn');
@@ -2913,6 +2914,18 @@ function shrinkImage(file, size, quality){
     b.setAttribute('aria-label', show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
     try{ var p = inp.value.length; inp.focus({preventScroll:true}); inp.setSelectionRange(p, p); }catch(err){}
   });
+  /* كلمة السر ترجع مخفية دايمًا أول ما الشاشة تتفتح */
+  function resetEyes(){
+    document.querySelectorAll('[data-eye]').forEach(function(b){
+      var inp = document.getElementById(b.getAttribute('data-eye'));
+      if(inp) inp.setAttribute('type','password');
+      b.innerHTML = EYE_OFF; b.classList.remove('on');
+      b.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-label','إظهار كلمة السر');
+    });
+  }
+  window.__eyeReset = resetEyes;
+  resetEyes();
 })();
 </script>
 </body>
