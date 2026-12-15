@@ -32,7 +32,10 @@ input{font-family:inherit;font-size:15px}
 #login .shopname{font-size:15px;font-weight:800;color:var(--brand);margin-top:6px}
 #login .brandLogin{display:block;margin:0 auto 12px}
 header .brandMark{width:26px;height:26px;flex:none;display:block}
-header .hlogo{width:26px;height:26px;border-radius:8px;object-fit:cover}
+header .hlogo{width:26px;height:26px;border-radius:8px;object-fit:cover;cursor:pointer}
+header .brandMark,#shopName{cursor:pointer}
+#pfLogoPrev{cursor:pointer;transition:transform .12s,box-shadow .15s}
+#pfLogoPrev:active{transform:scale(.97)}
 #login .sub{font-size:12px;letter-spacing:1.5px;color:var(--muted);font-weight:600;margin-top:8px}
 #login .rule{width:44px;height:2px;background:var(--brand);margin:18px auto 26px}
 #login input{width:100%;padding:15px 16px;border:1.5px solid var(--line);border-radius:13px;font-size:15px;background:#FBF7EE;outline:none;margin-bottom:10px}
@@ -214,9 +217,9 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
 
 <div id="shell" class="hide">
   <header>
-    <img id="hdrLogo" class="hlogo hide" alt="">
-    <img class="brandMark" src="../brand/sfd-mark.svg" alt="SFD" height="26">
-    <div class="nm" id="shopName">—</div>
+    <img id="hdrLogo" class="hlogo hide" alt="" title="بيانات المطعم" role="button" tabindex="0">
+    <img class="brandMark" src="../brand/sfd-mark.svg" alt="SFD" height="26" title="بيانات المطعم" role="button" tabindex="0">
+    <div class="nm" id="shopName" title="بيانات المطعم" role="button" tabindex="0">—</div>
     <div class="sp"></div>
     <div class="live" id="live"><i></i><span id="liveTxt">متصل</span></div>
     <button class="rf" id="rfBtn" type="button" aria-label="تحديث البيانات" title="تحديث البيانات"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></button>
@@ -261,8 +264,9 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
       <label>اسم المطعم أو المحل</label><input id="pfName" placeholder="اسم المطعم">
       <label>اللوجو</label>
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
-        <img id="pfLogoPrev" alt="" style="width:66px;height:66px;border-radius:14px;object-fit:cover;border:1px solid #E7E1D3;background:#fff">
+        <img id="pfLogoPrev" alt="" title="اضغط لاختيار صورة اللوجو" style="width:66px;height:66px;border-radius:14px;object-fit:cover;border:1px solid #E7E1D3;background:#fff">
         <button class="btn ghost" id="pfLogoBtn" style="padding:9px 13px;font-size:12px">اختيار صورة</button>
+        <span style="font-size:11px;color:#6C7772;line-height:1.6">اضغط على المربع أو الزرار لاختيار صورة اللوجو</span>
         <input type="file" id="pfLogoFile" accept="image/*" style="display:none">
       </div>
       <label>العنوان</label><input id="pfArea" placeholder="الشارع / المنطقة">
@@ -376,7 +380,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.29';
+const SHOP_BUILD = '2026-12-15.30';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -773,7 +777,12 @@ function setPfLatLng(la, ln){
   document.getElementById('pfLng').value = Number(ln).toFixed(6);
 }
 document.addEventListener('click', function(e){
-  if(e.target && e.target.id === 'pfLogoBtn'){ document.getElementById('pfLogoFile').click(); }
+  var t = e.target; if(!t) return;
+  if(t.id === 'pfLogoBtn' || t.id === 'pfLogoPrev'){ var fi = document.getElementById('pfLogoFile'); if(fi) fi.click(); return; }
+  if(t.id === 'hdrLogo' || t.id === 'shopName' || (t.classList && t.classList.contains('brandMark'))){
+    switchTab('profile');
+    try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(_){ window.scrollTo(0,0); }
+  }
 });
 document.addEventListener('change', async function(e){
   if(!e.target || e.target.id !== 'pfLogoFile') return;
