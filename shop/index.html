@@ -498,7 +498,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.50';
+const SHOP_BUILD = '2026-12-15.51';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -693,6 +693,7 @@ async function refresh(){
     $('#shopName').textContent = me.name || '—';
     const arr = await rpc('shop_orders', {p_token:S.token}) || [];
     S.orders = arr; renderBell();
+    if(!S._hoursInit){ S._hoursInit = true; loadHoursState(); }
     live(true);
     render();
   }catch(err){
