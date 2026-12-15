@@ -93,7 +93,7 @@ header .rf{width:34px;height:34px;flex:0 0 34px;display:flex;align-items:center;
 header .rf:active{background:#F1EADC}
 header .rf[disabled]{cursor:default}
 header .rf.busy{color:var(--brand);border-color:var(--brand)}
-header .rf.busy svg{animation:ptrspin .8s linear infinite}
+header .rf.busy svg{animation:boltPulse .72s ease-in-out infinite}
 .obar{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:49;display:flex;align-items:center;gap:10px;padding:9px 16px;background:#E7F8F0;color:#0B7A46;border-bottom:1px solid #CDEFDE;font-size:12px;font-weight:800}
 .obar .t{flex:1;line-height:1.5}
 .obar button{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:11.5px;font-weight:800;background:#0B7A46;color:#fff;white-space:nowrap}
@@ -141,7 +141,7 @@ header .rf.busy svg{animation:ptrspin .8s linear infinite}
 }
 html,body{overscroll-behavior-y:contain}
 #ptr{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;color:#444;z-index:60;opacity:0;transform:translateY(-46px);transition:opacity .15s, transform .12s;pointer-events:none}
-#ptr.spin svg{animation:ptrspin .8s linear infinite}
+#ptr.spin .bolt svg path{animation:boltPulse .72s ease-in-out infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .wrap{padding:14px 14px 28px;max-width:620px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:13px}
@@ -286,12 +286,25 @@ button{font-size:15px}
 @keyframes shIn{from{opacity:.5;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 #itemSheet .sheetIn,#sheet .sheetIn{animation:shIn .18s ease-out}
 .skelWrap{display:grid;gap:9px}
+.skelHead{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#6C7772;padding:2px 4px 4px}
 .skelRow{background:#fff;border:1.5px solid #EFE8DA;border-radius:14px;padding:13px;display:grid;gap:8px}
 .skel{display:block;height:12px;border-radius:7px;background:linear-gradient(90deg,#F1EADC 25%,#F8F3E8 37%,#F1EADC 63%);background-size:400% 100%;animation:shimmer 1.1s linear infinite}
 .skel.skA{width:55%}.skel.skB{width:32%}
 @keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
 @media (prefers-reduced-motion: reduce){#viewOrders,#viewItems,#viewProfile,#viewSupport,.sheetIn,.skel{animation:none!important}}
 
+
+/* ---------- لودر البرق (هوية Speed Force) ---------- */
+.bolt{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.bolt svg{width:22px;height:22px;display:block}
+.bolt svg path{fill:var(--brand,#091613);transform-origin:50% 50%;animation:boltPulse .72s ease-in-out infinite}
+.bolt.sm svg{width:16px;height:16px}
+.bolt.lg svg{width:30px;height:30px}
+@keyframes boltPulse{0%,100%{opacity:.32;transform:scale(.88)}42%{opacity:1;transform:scale(1.1)}}
+.boltGlow{position:relative}
+.boltGlow:after{content:'';position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(circle,rgba(9,22,19,.14),transparent 70%);animation:boltHalo .72s ease-in-out infinite}
+@keyframes boltHalo{0%,100%{opacity:.2;transform:scale(.8)}45%{opacity:.9;transform:scale(1.05)}}
+@media (prefers-reduced-motion: reduce){.bolt svg path,.boltGlow:after{animation:none!important;opacity:1}}
 </style>
 <link rel="stylesheet" href="../theme/sfd-tokens.css?v=24">
 <link rel="stylesheet" href="../theme/app-theme.css?v=24">
@@ -360,7 +373,7 @@ button{font-size:15px}
     <button id="cwDismiss" style="min-height:44px;border:1.5px solid rgba(255,255,255,.6);border-radius:12px;background:transparent;color:#fff;font-weight:800;font-size:13px;padding:0 14px">تمام</button>
   </div>
 </div>
-<div id="ptr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></div>
+<div id="ptr"><span class="bolt lg boltGlow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 1.8 3.6 14.1h5.9L8.3 22.2 19.1 9.4h-6.2l.3-7.6z"/></svg></span></div>
   <div class="wrap">
     <div class="tabs" id="tabs"><button data-t="orders" class="on">الطلبات</button><button data-t="items">الأصناف والأسعار</button><button data-t="profile">بيانات المطعم</button><button data-t="support">الدعم</button></div>
     <div id="viewOrders">
@@ -545,7 +558,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.61';
+const SHOP_BUILD = '2026-12-15.62';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -1302,12 +1315,13 @@ document.addEventListener('click', async function(e){
 let ITEMS = [], EDIT_ITEM = null;
 const CACHE = {items:0, profile:0, support:0};
 function skelRows(n){
-  var out = '';
+  var out = '<div class="skelHead"><span class="bolt sm">'+BOLT_JS+'</span><span>بيحمّل…</span></div>';
   for(var k = 0; k < (n || 3); k++){
     out += '<div class="skelRow"><span class="skel skA"></span><span class="skel skB"></span></div>';
   }
   return '<div class="skelWrap">' + out + '</div>';
 }
+var BOLT_JS = '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13.2 1.8 3.6 14.1h5.9L8.3 22.2 19.1 9.4h-6.2l.3-7.6z\"/></svg>';
 function switchTab(t){
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === t); });
   document.getElementById('viewOrders').classList.toggle('hide', t !== 'orders');
