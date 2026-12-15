@@ -479,7 +479,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.48';
+const SHOP_BUILD = '2026-12-15.49';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -956,18 +956,33 @@ function shrinkImage(file, maxW){
 }
 var DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var HOURS = {};
+function hhmm(v){ var p = String(v||'00:00').split(':'); return {h: p[0] || '00', m: p[1] || '00'}; }
+function hourOpts(sel){
+  var out = '';
+  for(var h=0; h<24; h++){ var v = (h<10?'0':'')+h; out += '<option value="'+v+'"'+(v===sel?' selected':'')+'>'+v+'</option>'; }
+  return out;
+}
+function minOpts(sel){
+  var out = '';
+  for(var m=0; m<60; m+=5){ var v = (m<10?'0':'')+m; out += '<option value="'+v+'"'+(v===sel?' selected':'')+'>'+v+'</option>'; }
+  return out;
+}
 function renderHours(h){
   HOURS = h || {};
   var box = document.getElementById('pfHours'); if(!box) return;
+  var st = 'flex:1;min-width:0;padding:8px 6px!important;min-height:42px!important;font-size:15px!important;text-align:center';
   box.innerHTML = DAYS.map(function(nm, i){
     var d = HOURS[i] || HOURS[String(i)] || {};
     var off = !!d.x;
-    return '<div style="display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:' + (i<6?'1px dashed #EFE8DA':'0') + '">'
-      + '<b style="width:58px;font-size:13px">' + nm + '</b>'
-      + '<input type="time" lang="en-GB" step="60" data-hd="' + i + '" data-k="o" value="' + esc(d.o || '') + '" ' + (off?'disabled':'') + ' style="flex:1;min-width:0;padding:8px 8px!important;min-height:40px!important;font-size:14px!important">'
-      + '<span style="font-size:12px;color:#97A09B">إلى</span>'
-      + '<input type="time" lang="en-GB" step="60" data-hd="' + i + '" data-k="c" value="' + esc(d.c || '') + '" ' + (off?'disabled':'') + ' style="flex:1;min-width:0;padding:8px 8px!important;min-height:40px!important;font-size:14px!important">'
-      + '<label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:#6C7772;white-space:nowrap"><input type="checkbox" data-hx="' + i + '" ' + (off?'checked':'') + ' style="width:18px;height:18px">مغلق</label>'
+    var o = hhmm(d.o || '10:00'), c = hhmm(d.c || '23:00');
+    return '<div style="display:flex;align-items:center;gap:5px;padding:7px 0;border-bottom:' + (i<6?'1px dashed #EFE8DA':'0') + '">'
+      + '<b style="width:52px;font-size:13px">' + nm + '</b>'
+      + '<select data-hd="'+i+'" data-k="oh" '+(off?'disabled':'')+' style="'+st+'">'+hourOpts(o.h)+'</select>'
+      + '<select data-hd="'+i+'" data-k="om" '+(off?'disabled':'')+' style="'+st+'">'+minOpts(o.m)+'</select>'
+      + '<span style="font-size:11px;color:#97A09B">إلى</span>'
+      + '<select data-hd="'+i+'" data-k="ch" '+(off?'disabled':'')+' style="'+st+'">'+hourOpts(c.h)+'</select>'
+      + '<select data-hd="'+i+'" data-k="cm" '+(off?'disabled':'')+' style="'+st+'">'+minOpts(c.m)+'</select>'
+      + '<label style="display:flex;align-items:center;gap:3px;font-size:11px;color:#6C7772;white-space:nowrap"><input type="checkbox" data-hx="'+i+'" '+(off?'checked':'')+' style="width:17px;height:17px">مغلق</label>'
       + '</div>';
   }).join('');
 }
@@ -976,9 +991,11 @@ function collectHours(){
   for(var i=0;i<7;i++){
     var off = document.querySelector('[data-hx="'+i+'"]');
     if(off && off.checked){ out[i] = {x:true}; continue; }
-    var o = document.querySelector('[data-hd="'+i+'"][data-k="o"]');
-    var c = document.querySelector('[data-hd="'+i+'"][data-k="c"]');
-    if(o && c && o.value && c.value){ out[i] = {o:o.value, c:c.value}; }
+    var oh = document.querySelector('[data-hd="'+i+'"][data-k="oh"]');
+    var om = document.querySelector('[data-hd="'+i+'"][data-k="om"]');
+    var ch = document.querySelector('[data-hd="'+i+'"][data-k="ch"]');
+    var cm = document.querySelector('[data-hd="'+i+'"][data-k="cm"]');
+    if(oh && om && ch && cm){ out[i] = {o: oh.value+':'+om.value, c: ch.value+':'+cm.value}; }
   }
   return out;
 }
@@ -1047,14 +1064,14 @@ document.addEventListener('click', async function(e){
     t.disabled = false; t.textContent = 'حفظ المواعيد'; return;
   }
   if(t.id === 'pfHoursAll'){
-    var first = document.querySelector('[data-hd="0"][data-k="o"]');
-    var firstC = document.querySelector('[data-hd="0"][data-k="c"]');
-    if(!first || !first.value || !firstC.value){ toast('حدد ميعاد الفتح والغلق في الأحد الأول'); return; }
+    var keys = ['oh','om','ch','cm'];
     for(var i=1;i<7;i++){
-      var o = document.querySelector('[data-hd="'+i+'"][data-k="o"]');
-      var c = document.querySelector('[data-hd="'+i+'"][data-k="c"]');
-      var x = document.querySelector('[data-hx="'+i+'"]');
-      if(o && c){ o.value = first.value; c.value = firstC.value; if(x) x.checked = false; }
+      keys.forEach(function(k){
+        var src = document.querySelector('[data-hd="0"][data-k="'+k+'"]');
+        var dst = document.querySelector('[data-hd="'+i+'"][data-k="'+k+'"]');
+        if(src && dst){ dst.value = src.value; dst.disabled = false; }
+      });
+      var x = document.querySelector('[data-hx="'+i+'"]'); if(x) x.checked = false;
     }
     toast('اتنسخ على كل الأيام — اضغط «حفظ المواعيد»');
     return;
@@ -1064,7 +1081,7 @@ document.addEventListener('change', function(e){
   var t = e.target; if(!t || !t.getAttribute) return;
   if(t.getAttribute('data-hx') !== null){
     var i = t.getAttribute('data-hx');
-    ['o','c'].forEach(function(k){
+    ['oh','om','ch','cm'].forEach(function(k){
       var inp = document.querySelector('[data-hd="'+i+'"][data-k="'+k+'"]');
       if(inp) inp.disabled = t.checked;
     });
