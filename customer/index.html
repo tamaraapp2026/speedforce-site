@@ -2156,7 +2156,7 @@ function cartLines(){
 function cartTotals(){
   const lines = cartLines();
   const sub = lines.reduce(function(a, l){ return a + l.line; }, 0);
-  const ar = (S.areas || []).filter(function(a){ return a.id === S.areaId; })[0];
+  const ar = (S.areas || []).filter(function(a){ return a.name === S.areaName; })[0];
   const fee = ar ? (Number(ar.fee) || 0) : 0;
   const count = lines.reduce(function(a, l){ return a + l.qty; }, 0);
   return {lines:lines, sub:sub, fee:fee, total:sub + fee, count:count};
@@ -2274,7 +2274,7 @@ async function placeOrder(){
     const o = await rpc('customer_place_order', {p:{
       token: S.token, phone: ph, name: nm, shopId: S.cart.shopId, address: addr, notes: notes, items: items,
       lat: (S.geo && S.geo.lat) || null, lng: (S.geo && S.geo.lng) || null,
-      areaId: S.areaId || null,
+      areaName: S.areaName || null,
       tip: Math.max(0, Number(S.tip) || 0),
       payment: isWallet ? 'wallet' : 'cash',
       walletId: isWallet ? (S.payId || null) : null,
@@ -2349,9 +2349,10 @@ document.addEventListener('click', function(e){
   catch(err){ toast('انسخ الرقم بإيدك: ' + txt); }
 });
 async function loadAreas(){
-  if(!(S.areas && S.areas.length)){
-    try{ S.areas = await rpc('public_areas', {}) || []; }catch(e){ S.areas = []; }
-  }
+  try{
+    const z = await rpc('public_zone_state', {});
+    S.areas = (z && z.areas) || [];
+  }catch(e){ S.areas = []; }
   renderAreas();
   updateCheckTotals();
 }
@@ -2360,14 +2361,14 @@ function renderAreas(){
   const list = S.areas || [];
   if(!list.length){ box.innerHTML = '<div style="font-size:12px;font-weight:700;color:#8C8471">' + TXT('مفيش مناطق متاحة دلوقتي — التوصيل هيبقى بدون رسوم.','No areas available right now — no delivery fee.') + '</div>'; return; }
   box.innerHTML = list.map(function(a){
-    const on = a.id === S.areaId;
-    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-area="' + esc(a.id) + '" style="padding:8px 12px;font-size:12.5px">'
+    const on = a.name === S.areaName;
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-area="' + esc(a.name) + '" style="padding:8px 12px;font-size:12.5px">'
       + esc(a.name) + ' · ' + money(a.fee) + '</button>';
   }).join('');
 }
 document.addEventListener('click', function(e){
   const b = e.target.closest('[data-area]'); if(!b) return;
-  S.areaId = b.dataset.area;
+  S.areaName = b.dataset.area;
   renderAreas(); updateCheckTotals();
 });
 function setTip(v){
