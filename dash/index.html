@@ -302,6 +302,29 @@ header .brandNarrow{display:none;flex:none}
   .tabsbar{margin-top:4px}
   .tabsbar .tb{padding:8px 12px;font-size:12px}
 }
+
+/* ---------- شاشات الكمبيوتر الكبيرة ---------- */
+@media (min-width:1024px){
+  body{font-size:15px}
+  .wrap{max-width:1440px;padding:22px 28px 40px}
+  .panel{padding:20px 22px;border-radius:18px}
+  .panel .ph h3{font-size:17px}
+  .tb{font-size:14.5px;padding:11px 14px}
+  .btn{font-size:14px;min-height:42px}
+  .btn.sm{font-size:13.5px;min-height:38px}
+  .f input,.f textarea,.f select,#login input{font-size:14.5px;padding:13px 15px;min-height:46px}
+  .f label{font-size:13.5px}
+  .drow{padding:14px 16px}
+  .drow .main .nm{font-size:15px}
+  .drow .main .st{font-size:13px}
+  table th,table td{font-size:13.5px;padding:12px 10px}
+  #areaMap,#drvMap{height:460px}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+}
+@media (min-width:1440px){
+  .wrap{max-width:1560px}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <link rel="stylesheet" href="../theme/sfd-tokens.css?v=47">
 <link rel="stylesheet" href="../theme/app-theme.css?v=47">
@@ -3087,7 +3110,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.59';
+const DASH_BUILD = '2026-12-15.60';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
