@@ -374,6 +374,13 @@ button{font-size:15px}
     <div id="viewSupport" class="hide">
       <div class="ihead2"><b>الدعم</b></div>
       <div class="hint2" style="margin-bottom:10px">ابعت للإدارة أي مشكلة في الطلبات أو الحساب، وهيظهرلك ردهم هنا.</div>
+      <style>
+      #viewSupport label{display:block;margin:12px 0 6px;font-size:12.5px;font-weight:700;color:#3D4A46}
+      #viewSupport select,#viewSupport textarea{display:block;width:100%;box-sizing:border-box;padding:14px 15px;border:1.5px solid #E7E1D3;border-radius:13px;font-size:16px;background:#fff;font-family:inherit}
+      #viewSupport textarea{min-height:120px;line-height:1.6}
+      #viewSupport .row-btns{margin-top:12px}
+      #viewSupport .row-btns .btn{width:100%}
+      </style>
       <label>نوع المشكلة</label>
       <select id="spKind" style="display:block;width:100%;box-sizing:border-box;padding:15px 16px;border:1.5px solid #E7E1D3;border-radius:13px;font-size:16px;background:#fff;font-family:inherit">
         <option value="order">مشكلة في طلب</option>
@@ -523,7 +530,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.58';
+const SHOP_BUILD = '2026-12-15.59';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
