@@ -683,6 +683,7 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#FFCD0A}
     </div>
   </div>
   <div id="updBar" class="hide"><span id="updTxt"></span><button id="updGo">تحديث الآن</button></div>
+  <div id="oldVer" class="hide" style="background:#B42318;color:#fff;padding:9px 14px;font-size:12.5px;font-weight:700;text-align:center"></div>
   <main>
     <div id="view-orders">
       <div id="autoChip" class="autochip hide"><span>●</span> وضع الاستلام التلقائي شغّال</div>
@@ -2772,6 +2773,7 @@ function startApp(sm){ try{ offlineBanner(); }catch(e){}
   step('render', render);
   step('avatar', renderAvatar);
   step('ver', reportVersion);
+  step('verguard', verGuard);
   step('loadOrders', loadOrders);
   if(!sm) step('startLocation', startLocation);
   step('loadConfig', loadConfig);
@@ -3062,6 +3064,25 @@ function accVerText(){
   if(!APP_VN) return en ? 'Web version' : 'نسخة الويب';
   return (en ? 'Version ' : 'الإصدار ') + APP_VN + ' (' + APP_VC + ')';
 }
+/* حماية: لو المندوب رجّع نسخة قديمة على موبايله، نقوله صريح بدل ما يفضل شاغل بنسخة أقدم من غير ما يعرف. */
+function verGuard(){
+  try{
+    const cur = APP_VC | 0;
+    if(!cur) return;
+    const key = 'sfd_maxvc', keyn = 'sfd_maxvn';
+    const prev = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+    const prevName = localStorage.getItem(keyn) || '';
+    if(cur > prev){ localStorage.setItem(key, String(cur)); localStorage.setItem(keyn, APP_VN || ''); }
+    const el = document.getElementById('oldVer');
+    if(!el) return;
+    if(prev > cur){
+      el.textContent = 'نسختك رجعت لـ ' + (APP_VN || cur) + ' — كنت على ' + (prevName || prev) + '. نزّل آخر نسخة من نفس اللينك.';
+      el.classList.remove('hide');
+    } else {
+      el.classList.add('hide');
+    }
+  }catch(e){}
+}
 function checkUpdate(){
   if(!nativeApp()) return;   /* نسخة الويب بتتحدث بالتحديث العادي للمتصفح */
   try{
@@ -3074,6 +3095,7 @@ function checkUpdate(){
       if(!a || !a.versionCode) return;
       if((parseInt(a.versionCode,10)||0) > APP_VC){ UPD = a; } else { UPD = null; }
       renderUpdate();
+      verGuard();
     }).catch(function(){});
   }catch(e){}
 }
