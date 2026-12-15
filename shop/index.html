@@ -59,6 +59,17 @@ header .hmain{position:relative;display:flex;align-items:center;gap:10px;min-hei
 header .hmain .brandMark{display:block!important;position:absolute;left:50%;transform:translateX(-50%);height:34px!important;width:auto!important;min-width:126px;max-width:52%;object-fit:contain;pointer-events:none}
 .obar{position:static!important}
 header .hactions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
+header .hinfo{display:flex;align-items:center;gap:8px;margin-inline-start:14px;flex:1;min-width:0;justify-content:flex-end}
+header .hstat{font-size:12.5px;font-weight:800;padding:7px 11px;border-radius:100px;background:#E7F8F0;color:#0B7A46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+header .hstat.warn{background:#FFF4DC;color:#8A5A00}
+header .hstat.off{background:#FDE8E7;color:#C31511}
+header .hicon{position:relative;width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px;line-height:1}
+header .hicon .hbadge{position:absolute;top:-5px;inset-inline-start:-5px;background:#E81E18;color:#fff;font-size:11px;font-weight:900;min-width:19px;height:19px;border-radius:100px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+@media (max-width:480px){
+  header .hinfo{margin-inline-start:8px}
+  header .hstat{font-size:11.5px;padding:6px 9px;max-width:38%}
+  header .hicon{width:36px;height:36px;flex:0 0 36px}
+}
 header .wm{font-weight:700;letter-spacing:3px;font-size:17px}
 header .nm{font-size:12.5px;font-weight:700;color:var(--brand);border-right:1px solid var(--line);padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 header .sp{flex:1}
@@ -301,6 +312,14 @@ button{font-size:15px}
       <img id="hdrLogo" class="hlogo hide" alt="" title="بيانات المطعم" role="button" tabindex="0">
       <img class="brandMark" src="../brand/speedforce-logo-color.svg" alt="Speed Force Delivery" title="Speed Force Delivery">
       <div class="nm" id="shopName" title="بيانات المطعم" role="button" tabindex="0">—</div>
+      <div class="hinfo">
+        <span class="hstat" id="hStatus">—</span>
+        <button class="hicon" id="bellBtn" type="button" title="الطلبات الجديدة">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <b class="hbadge hide" id="bellCount">0</b>
+        </button>
+        <button class="hicon" id="muteBtn" type="button" title="الصوت">🔔</button>
+      </div>
       <div class="hactions">
         <button class="new" id="newOrderBtn"><span class="pl">+</span> طلب</button>
       </div>
@@ -479,7 +498,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.49';
+const SHOP_BUILD = '2026-12-15.50';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -493,7 +512,39 @@ function clearK(){ try{ [K_USER,K_TOKEN].forEach(k => { localStorage.removeItem(
 
 /* ---------- صوت تنبيه الطلب الجديد ---------- */
 let actx = null;
+var MUTED = false;
+try{ MUTED = localStorage.getItem('sfd_muted') === '1'; }catch(e){}
+function applyMute(){
+  var b = document.getElementById('muteBtn');
+  if(b) b.textContent = MUTED ? '🔕' : '🔔';
+}
+applyMute();
+function renderStatusChip(){
+  var el = document.getElementById('hStatus'); if(!el) return;
+  var st = window.PF_STATE;
+  if(!st){ el.textContent = '—'; el.className = 'hstat'; return; }
+  var mins = st.minutesToClose;
+  if(mins != null && st._at){ mins = Math.max(0, Math.round(mins - (Date.now() - st._at)/60000)); }
+  if(st.status === 'open'){
+    el.className = 'hstat';
+    el.textContent = mins != null ? ('فاتح · بيقفل بعد ' + mins + ' دقيقة') : 'فاتح';
+  } else if(st.status === 'closing_soon'){
+    el.className = 'hstat warn';
+    el.textContent = 'هيقفل بعد ' + (mins != null ? mins : 30) + ' دقيقة';
+  } else {
+    el.className = 'hstat off';
+    el.textContent = (st.reason === 'before_open' && st.opensAt) ? ('مغلق · بيفتح ' + st.opensAt) : 'مغلق';
+  }
+}
+setInterval(renderStatusChip, 1000);
+function renderBell(){
+  var b = document.getElementById('bellCount'); if(!b) return;
+  var n = (S.orders || []).filter(function(o){ return o.status === 'new'; }).length;
+  b.textContent = n;
+  b.classList.toggle('hide', !n);
+}
 function beep(){
+  if(MUTED) return;
   try{
     if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if(actx.state !== 'running'){ actx.resume(); }
@@ -641,7 +692,7 @@ async function refresh(){
     renderOpen();
     $('#shopName').textContent = me.name || '—';
     const arr = await rpc('shop_orders', {p_token:S.token}) || [];
-    S.orders = arr;
+    S.orders = arr; renderBell();
     live(true);
     render();
   }catch(err){
@@ -1012,7 +1063,7 @@ function stateText(st){
 async function loadHoursState(){
   try{
     var st = await rpc('shop_hours_state', {p_token: S.token});
-    window.PF_STATE = st;
+    st._at = Date.now(); window.PF_STATE = st; renderStatusChip();
     var el = document.getElementById('pfHoursState'); if(el) el.textContent = stateText(st);
     if(st && st.hours) renderHours(st.hours);
     handleCloseWarning(st);
@@ -1054,6 +1105,8 @@ async function extendClose(mins){
 }
 document.addEventListener('click', async function(e){
   var t = e.target; if(!t) return;
+  if(t.id === 'muteBtn'){ MUTED = !MUTED; try{ localStorage.setItem('sfd_muted', MUTED ? '1' : '0'); }catch(e){} applyMute(); return; }
+  if(t.id === 'bellBtn'){ switchTab('orders'); try{ document.querySelector('#chips [data-f="new"]').click(); }catch(e){} return; }
   if(t.id === 'cwExtend30'){ extendClose(30); return; }
   if(t.id === 'cwExtend60'){ extendClose(60); return; }
   if(t.id === 'cwDismiss'){ document.getElementById('closeWarn').classList.add('hide'); return; }
