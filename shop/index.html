@@ -277,6 +277,21 @@ button{font-size:15px}
   .wrap{max-width:1460px!important}
   #orders{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* ---------- حركة خفيفة: transform/opacity بس ---------- */
+#viewOrders,#viewItems,#viewProfile,#viewSupport{animation:vIn .17s ease-out}
+@keyframes vIn{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.icard,.stat,.tabs button,.btn{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,color .16s ease}
+.icard:active,.stat:active{transform:scale(.994)}
+.sheetIn{animation:shIn .18s ease-out}
+@keyframes shIn{from{opacity:.5;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#itemSheet .sheetIn,#sheet .sheetIn{animation:shIn .18s ease-out}
+.skelWrap{display:grid;gap:9px}
+.skelRow{background:#fff;border:1.5px solid #EFE8DA;border-radius:14px;padding:13px;display:grid;gap:8px}
+.skel{display:block;height:12px;border-radius:7px;background:linear-gradient(90deg,#F1EADC 25%,#F8F3E8 37%,#F1EADC 63%);background-size:400% 100%;animation:shimmer 1.1s linear infinite}
+.skel.skA{width:55%}.skel.skB{width:32%}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion: reduce){#viewOrders,#viewItems,#viewProfile,#viewSupport,.sheetIn,.skel{animation:none!important}}
+
 </style>
 <link rel="stylesheet" href="../theme/sfd-tokens.css?v=24">
 <link rel="stylesheet" href="../theme/app-theme.css?v=24">
@@ -530,7 +545,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.60';
+const SHOP_BUILD = '2026-12-15.61';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -623,7 +638,9 @@ function start(){
   $('#shell').classList.remove('hide');
   refresh().then(loadMenu);
   if(S.timer) clearInterval(S.timer);
-  S.timer = setInterval(refresh, 5000);
+  S.timer = setInterval(pollOrders, 5000);
+  if(S.meTimer) clearInterval(S.meTimer);
+  S.meTimer = setInterval(function(){ if(!document.hidden && S.token) refreshMe().catch(function(){}); }, 60000);
   setInterval(clock, 1000);
   clock();
 }
@@ -732,28 +749,59 @@ async function loadBrand(){
 }
 
 /* ---------- بيانات ---------- */
+let ME_AT = 0;
+function applyMe(me){
+  if(!me) return;
+  S.shop = {id: me.shopId, name: me.name, area: me.area, fee: me.fee, prepMins: me.prepMins, open: me.open !== false,
+            slug: me.slug || '', logo: me.logo || '', brandColor: me.brandColor || ''};
+  applyBrand({name: me.name, logo: me.logo, brandColor: me.brandColor});
+  applyKind(me.kind);
+  renderOpen();
+  $('#shopName').textContent = me.name || '—';
+  ME_AT = Date.now();
+}
+async function refreshMe(){
+  const me = await rpc('shop_me', {p_token:S.token});
+  applyMe(me);
+  return me;
+}
+function setOrders(arr){
+  S.orders = arr || [];
+  renderBell();
+}
+function authErr(err){
+  const c = String((err && err.code) || '');
+  if(c === 'AUTH' || c === 'DISABLED' || c === 'SHOPOFF' || c === 'FORBIDDEN'){
+    alert(errText(err)); clearK(); location.reload(); return true;
+  }
+  return false;
+}
+/* أول تحميل: البراند والبيانات والطلبات بالتوازي، مش واحد ورا التاني */
 async function refresh(){
   if(!S.token) return;
+  const needMe = !ME_AT || (Date.now() - ME_AT) > 30000;
   try{
-    const me = await rpc('shop_me', {p_token:S.token});
-    S.shop = {id: me.shopId, name: me.name, area: me.area, fee: me.fee, prepMins: me.prepMins, open: me.open !== false,
-              slug: me.slug || '', logo: me.logo || '', brandColor: me.brandColor || ''};
-    applyBrand({name: me.name, logo: me.logo, brandColor: me.brandColor});
-    applyKind(me.kind);
-    renderOpen();
-    $('#shopName').textContent = me.name || '—';
-    const arr = await rpc('shop_orders', {p_token:S.token}) || [];
-    S.orders = arr; renderBell();
+    const r = await Promise.all([
+      needMe ? rpc('shop_me', {p_token:S.token}) : Promise.resolve(null),
+      rpc('shop_orders', {p_token:S.token}).catch(function(e){ if(authErr(e)) throw e; return null; })
+    ]);
+    applyMe(r[0]);
+    if(r[1]) setOrders(r[1]);
     if(!S._hoursInit){ S._hoursInit = true; loadHoursState(); }
     live(true);
     render();
-  }catch(err){
-    const c = String((err && err.code) || '');
-    if(c === 'AUTH' || c === 'DISABLED' || c === 'SHOPOFF' || c === 'FORBIDDEN'){
-      alert(errText(err)); clearK(); location.reload(); return;
-    }
-    live(false);
-  }
+  }catch(err){ authErr(err); live(false); }
+}
+/* التحديث الدوري: طلب واحد بس (الطلبات)، ومش بيشتغل والتطبيق في الخلفية */
+async function pollOrders(){
+  if(!S.token || document.hidden) return;
+  try{
+    const arr = await rpc('shop_orders', {p_token:S.token});
+    if(arr) setOrders(arr);
+    live(true);
+    render();
+    if(Date.now() - ME_AT > 60000) refreshMe().catch(function(){});
+  }catch(err){ authErr(err); live(false); }
 }
 async function manualRefresh(){
   const b = document.getElementById('rfBtn');
@@ -791,6 +839,9 @@ function bucket(o){
   return 'prep';
 }
 function render(){
+  const sig = JSON.stringify((S.orders || []).map(function(o){ return [o.id, o.status, o.ready, o.amount, o.acceptedAt]; })) + '|' + (S.filter || 'all') + '|' + dayKey(Date.now());
+  if(sig === S._sig) return;
+  S._sig = sig;
   const today = dayKey(Date.now());
   const mine = S.orders.filter(function(o){ return dayKey(o.createdAt || 0) === today; });
   $('#stToday').textContent = arNum(mine.length);
@@ -1249,26 +1300,39 @@ document.addEventListener('click', async function(e){
 
 /* ---------- الأصناف ---------- */
 let ITEMS = [], EDIT_ITEM = null;
+const CACHE = {items:0, profile:0, support:0};
+function skelRows(n){
+  var out = '';
+  for(var k = 0; k < (n || 3); k++){
+    out += '<div class="skelRow"><span class="skel skA"></span><span class="skel skB"></span></div>';
+  }
+  return '<div class="skelWrap">' + out + '</div>';
+}
 function switchTab(t){
   document.querySelectorAll('#tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === t); });
   document.getElementById('viewOrders').classList.toggle('hide', t !== 'orders');
   document.getElementById('viewItems').classList.toggle('hide', t !== 'items');
   var vp = document.getElementById('viewProfile');
   if(vp) vp.classList.toggle('hide', t !== 'profile');
-  if(t === 'items') loadItems();
-  if(t === 'profile') loadProfile();
+  if(t === 'items' && (!ITEMS.length || Date.now() - (CACHE.items || 0) > 20000)) loadItems();
+  if(t === 'profile' && Date.now() - (CACHE.profile || 0) > 30000) loadProfile();
   var vs = document.getElementById('viewSupport'); if(vs) vs.classList.toggle('hide', t !== 'support');
-  if(t === 'support') loadShopTickets();
+  if(t === 'support' && Date.now() - (CACHE.support || 0) > 15000) loadShopTickets();
 }
-async function loadItems(){
+async function loadItems(force){
+  var box = document.getElementById('itemsList');
+  if(box && !ITEMS.length && !force) box.innerHTML = skelRows(4);
   try{ ITEMS = await rpc('shop_items_list', {p_token:S.token}) || []; }catch(e){ ITEMS = []; }
+  CACHE.items = Date.now();
   renderItems();
 }
 function kindAr(k){k=String(k||'');if(k==='order')return 'مشكلة في طلب';if(k==='account')return 'مشكلة في الحساب';if(k==='payment')return 'مشكلة في الحساب المالي';if(k==='other')return 'استفسار آخر';return k||'استفسار';}
 async function loadShopTickets(){
   var box = document.getElementById('spList'); if(!box) return;
+  if(!box.children.length) box.innerHTML = skelRows(2);
   try{
     var arr = await rpc('shop_tickets', {p_token:S.token}) || [];
+    CACHE.support = Date.now();
     box.innerHTML = arr.length ? arr.map(function(t){
       var st = t.status === 'open' ? 'جديدة' : (t.status === 'replying' ? 'جاري الرد' : 'مغلقة');
       var cls = t.status === 'open' ? 'ready' : (t.status === 'replying' ? '' : 'rejected');
@@ -1390,9 +1454,8 @@ document.addEventListener('click', async function(e){
 let MENU = [];
 async function loadMenu(){
   try{
-    const all = await rpc('public_shops', {}) || [];
-    const mine = (all || []).filter(function(s){ return String(s.id) === String(S.shop && S.shop.id); })[0];
-    MENU = (mine && mine.items) || [];
+    if(!ITEMS.length){ ITEMS = await rpc('shop_items_list', {p_token:S.token}) || []; CACHE.items = Date.now(); }
+    MENU = ITEMS.map(function(i){ return {id:i.id, name:i.name, price:i.price, available:i.available, unit:i.unit}; });
   }catch(e){ MENU = []; }
   const sel = document.getElementById('oPick');
   if(sel){
