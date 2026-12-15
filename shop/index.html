@@ -203,7 +203,8 @@ header .new .pl{font-size:19px;line-height:1}
 .tabs{gap:9px;margin-bottom:14px}
 .tabs button{font-size:14px;padding:14px 4px;border-radius:14px;white-space:nowrap}
 header .nm{font-size:14.5px;max-width:40vw}
-@media (max-width:400px){ header .nm{max-width:34vw} .tabs button{font-size:13.5px} header .new{font-size:15px;padding:12px 14px} }
+@media (max-width:400px){ .tabs button{font-size:13.5px} header .new{font-size:15px;padding:12px 14px} }
+@media (max-width:480px){ header .nm{display:none} header .hlogo{margin-inline-end:2px} }
 input,select,textarea{font-size:16px!important;padding:15px 16px!important;min-height:52px;border-radius:13px!important}
 textarea{min-height:110px}
 #viewProfile label{font-size:14.5px!important;margin:15px 0 7px!important}
@@ -413,7 +414,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.36';
+const SHOP_BUILD = '2026-12-15.37';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
