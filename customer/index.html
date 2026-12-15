@@ -2457,15 +2457,8 @@ async function refreshTrack(first){
   let live = null;
   try{ live = await rpc('customer_driver_location', {p_token: S.token, p_order: TRK.orderId}); }catch(e){ live = null; }
   if(live && live.assigned && live.lat != null){ t.track = {lat: live.lat, lng: live.lng, accuracy: live.accuracy}; }
-  const sElL = document.getElementById('trkSub');
-  if(sElL && live && live.assigned){
-    const act = document.querySelector('.cour .act'); if(act) act.classList.remove('hide');
-    if(live.isOnline){ sElL.textContent = TXT('توصيل · بيبعت موقعه دلوقتي','Courier · sharing location live'); }
-    else {
-      sElL.textContent = TXT('المندوب مش متصل دلوقتي','Courier is offline')
-        + (live.ageSec != null ? TXT(' · آخر موقع منذ ',' · last seen ') + arNum(Math.max(1, Math.round(live.ageSec/60))) + TXT(' دقيقة',' min ago') : '');
-    }
-  }
+  TRK.live = live;
+  if(live && live.assigned){ const act = document.querySelector('.cour .act'); if(act) act.classList.remove('hide'); }
   const dest = (t.dest && t.dest.lat != null && t.dest.lng != null) ? [Number(t.dest.lat), Number(t.dest.lng)] : null;
   const shop = (t.shop && t.shop.lat != null && t.shop.lng != null) ? [Number(t.shop.lat), Number(t.shop.lng)] : null;
   const drv  = (t.track && t.track.lat != null) ? [Number(t.track.lat), Number(t.track.lng)] : null;
@@ -2490,7 +2483,17 @@ async function refreshTrack(first){
         cEl = document.getElementById('trkCall');
   if(nEl) nEl.textContent = t.driver ? (t.driver.name + (t.driver.vehicle ? ' · ' + t.driver.vehicle : '')) : TXT('لسه بيتعيّن مندوب','Assigning a courier');
   const sEl = document.getElementById('trkSub');
-  if(sEl) sEl.textContent = t.driver ? TXT('توصيل · ','Courier · ') : TXT('هنبلغك أول ما مندوب يستلم الطلب','We will notify you once a courier picks it up');
+  if(sEl){
+    const lv = TRK.live;
+    if(lv && lv.assigned && !lv.isOnline){
+      sEl.textContent = TXT('المندوب مش متصل دلوقتي','Courier is offline')
+        + (lv.ageSec != null ? TXT(' · آخر موقع منذ ',' · last seen ') + arNum(Math.max(1, Math.round(lv.ageSec/60))) + TXT(' دقيقة',' min ago') : '');
+    } else if(lv && lv.assigned && lv.isOnline){
+      sEl.textContent = TXT('توصيل · بيبعت موقعه دلوقتي','Courier · sharing location live');
+    } else {
+      sEl.textContent = t.driver ? TXT('توصيل · ','Courier · ') : TXT('هنبلغك أول ما مندوب يستلم الطلب','We will notify you once a courier picks it up');
+    }
+  }
   if(cEl){ if(t.driver && t.driver.phone){ cEl.href = 'tel:' + t.driver.phone; cEl.classList.remove('hide'); } else { cEl.classList.add('hide'); } }
   if(dEl) dEl.textContent = (t.distanceKm != null) ? (arNum(t.distanceKm) + ' كم') : '';
   if(eEl) eEl.textContent = (t.etaMin != null) ? (TXT('حوالي ','About ') + arNum(t.etaMin) + TXT(' دقيقة',' min')) : '—';
