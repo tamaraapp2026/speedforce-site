@@ -261,9 +261,9 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
 @keyframes spBolt{0%{opacity:0;transform:scale(.7) rotate(-8deg)}35%{opacity:1;transform:scale(1.06) rotate(0)}70%{opacity:.55}100%{opacity:0;transform:scale(1.2)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes sheetUp{from{transform:translateY(34px);opacity:.55}to{transform:none;opacity:1}}
-.sheet .panel{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1)}
+.sheet .panel{animation:sheetUp .2s cubic-bezier(.2,.8,.2,1)}
 .sheet .bg{animation:fadeUp .2s ease-out}
-section.fx{animation:fadeUp .24s cubic-bezier(.2,.8,.2,1)}
+section.fx{animation:fadeUp .18s cubic-bezier(.2,.8,.2,1)}
 .shop.fx{animation:fadeUp .2s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion: reduce){
   #splash .sp-logo, #splash .sp-shine, #splash .sp-bolt,
@@ -1197,6 +1197,27 @@ async function rpc(fn, args){
   }
   return t ? JSON.parse(t) : null;
 }
+/* ---------- كاش + منع تكرار الطلبات (سرعة) ---------- */
+const RPC_INFLIGHT = new Map();
+const RPC_CACHE = new Map();
+function rpcKey(fn, args){ return fn + '|' + JSON.stringify(args || {}); }
+function rpcCached(fn, args, ttlMs){
+  const key = rpcKey(fn, args), now = Date.now(), ttl = (ttlMs == null ? 60000 : ttlMs);
+  const hit = RPC_CACHE.get(key);
+  if(hit && (now - hit.t) < ttl) return Promise.resolve(hit.v);
+  if(RPC_INFLIGHT.has(key)) return RPC_INFLIGHT.get(key);
+  const p = rpc(fn, args).then(function(v){
+    RPC_CACHE.set(key, {t:Date.now(), v:v}); RPC_INFLIGHT.delete(key); return v;
+  }, function(e){ RPC_INFLIGHT.delete(key); throw e; });
+  RPC_INFLIGHT.set(key, p);
+  return p;
+}
+function rpcCachePut(fn, args, v){ RPC_CACHE.set(rpcKey(fn, args), {t:Date.now(), v:v}); }
+const LS_CACHE = {
+  get:function(k){ try{ const o = JSON.parse(localStorage.getItem('sfd_c_' + k) || 'null'); return (o && o.v) ? o.v : null; }catch(e){ return null; } },
+  set:function(k,v){ try{ localStorage.setItem('sfd_c_' + k, JSON.stringify({t:Date.now(), v:v})); }catch(e){} },
+  del:function(k){ try{ localStorage.removeItem('sfd_c_' + k); }catch(e){} }
+};
 let toastT = null;
 function toast(m){
   const el = $('#toast'); if(!el) return;
@@ -1990,16 +2011,25 @@ $('#bioBtn').addEventListener('click', function(){
 });
 
 /* ---------- المحلات ---------- */
-async function loadShops(){
+async function loadShops(force){
   const box = $('#shopsList');
-  box.innerHTML = '<div class="skel" style="height:86px"></div><div class="skel" style="height:86px"></div><div class="skel" style="height:86px"></div>';
+  const cached = (S.shops && S.shops.length) ? S.shops : LS_CACHE.get('shops');
+  let painted = false;
+  if(cached && cached.length){
+    S.shops = cached; renderChips(); renderShops(); painted = true;
+  } else if(!S.shops.length){
+    box.innerHTML = '<div class="skel" style="height:86px"></div><div class="skel" style="height:86px"></div><div class="skel" style="height:86px"></div>';
+  }
+  let fresh;
   try{
-    S.shops = await rpc('public_shops', {}) || [];
+    fresh = await rpcCached('public_shops', {}, force ? 0 : 120000) || [];
   }catch(e){
-    box.innerHTML = '<div class="empty"><div class="em">'+ICO_EMPTY('net')+'</div><p>مش قادر أجيب المحلات.<br>اتأكد من النت وجرّب تاني.</p></div>';
+    if(!painted) box.innerHTML = '<div class="empty"><div class="em">'+ICO_EMPTY('net')+'</div><p>مش قادر أجيب المحلات.<br>اتأكد من النت وجرّب تاني.</p></div>';
     return;
   }
-  renderChips(); renderShops();
+  const changed = JSON.stringify(fresh) !== JSON.stringify(S.shops || []);
+  S.shops = fresh; LS_CACHE.set('shops', fresh);
+  if(changed || !painted){ renderChips(); renderShops(); }
 }
 function catOf(s){
   const k = String(s.category || s.kind || 'other').trim();
@@ -2047,7 +2077,7 @@ function renderShops(){
     return '<div class="scard' + (closed ? ' closed' : '') + '" data-shop="' + esc(s.id) + '">'
       + '<div class="tile" style="background:linear-gradient(150deg,' + t.bg + ',' + t.bg + ')">'
       + (closed ? '<span class="tag off">مقفول</span>' : '')
-      + '<span class="plate">' + (photo ? '<img src="' + esc(photo) + '" alt="">' : '<svg viewBox="0 0 24 24" fill="none" stroke="' + t.fg + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + (CAT_ICON[cat] || CAT_ICON.other) + '</svg>') + '</span>'
+      + '<span class="plate">' + (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async">' : '<svg viewBox="0 0 24 24" fill="none" stroke="' + t.fg + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + (CAT_ICON[cat] || CAT_ICON.other) + '</svg>') + '</span>'
       + (photo ? '' : '<span class="ph">صورة توضيحية</span>')
       + '</div><div class="bd"><div class="nm">' + esc(s.name) + '</div>'
       + '<div style="margin-top:5px">' + shopStatePill(s) + '</div>'
@@ -2319,7 +2349,7 @@ async function placeOrder(){
     syncCartBar();
     closeShop();
     S.openOrder = o;
-    loadOrders();
+    loadOrders(true);
     renderTrack(o);
     openSheet('trackSheet');
     toast('تم إرسال الطلب للمحل ✓');
@@ -2698,7 +2728,7 @@ async function cancelOrder(o){
   if(!confirm(TXT('هتبعت طلب إلغاء للطلب رقم ','Send a cancellation request for order ') + o.code + TXT('؟ الإدارة هي اللي توافق.','? The team has to approve it.'))) return;
   try{
     const r = await rpc('customer_request_cancel', {p_token: S.token, p_order: o.id, p_reason: null});
-    renderTrack(r); loadOrders();
+    renderTrack(r); loadOrders(true);
     toast(TXT('اتبعث طلب الإلغاء — مستني الموافقة','Cancellation requested — waiting for approval'));
   }catch(e){ toast(errText(e)); }
 }
@@ -2706,20 +2736,30 @@ $('#trackClose').addEventListener('click', function(){ closeSheet('trackSheet');
 function pollOrder(){
   if(!S.openOrder || !$('#trackSheet').classList.contains('open')) return;
   rpc('customer_orders', {p_token: S.token}).then(function(list){
-    const o = (list || []).filter(function(x){ return x.id === S.openOrder.id; })[0];
-    if(o && o.status !== S.openOrder.status){ renderTrack(o); loadOrders(); }
+    list = list || [];
+    rpcCachePut('customer_orders', {p_token: S.token}, list);
+    const o = list.filter(function(x){ return x.id === S.openOrder.id; })[0];
+    if(o && o.status !== S.openOrder.status){ renderTrack(o); }
+    if(JSON.stringify(list) !== JSON.stringify(S.orders || [])){ S.orders = list; renderOrders(); }
   }).catch(function(){});
 }
 setInterval(pollOrder, 15000);
 
 /* ---------- سجل الطلبات ---------- */
-async function loadOrders(){
+async function loadOrders(force){
   const box = $('#ordersList');
-  if(!S.orders.length) box.innerHTML = '<div class="skel" style="height:96px"></div>';
+  if(S.orders.length) renderOrders();
+  else box.innerHTML = '<div class="skel" style="height:96px"></div>';
+  let fresh;
   try{
-    S.orders = await rpc('customer_orders', {p_token: S.token}) || [];
-  }catch(e){ S.orders = []; }
-  renderOrders();
+    fresh = await rpcCached('customer_orders', {p_token: S.token}, force ? 0 : 45000) || [];
+  }catch(e){
+    if(!S.orders.length){ S.orders = []; renderOrders(); }
+    return;
+  }
+  const changed = JSON.stringify(fresh) !== JSON.stringify(S.orders || []);
+  S.orders = fresh;
+  if(changed || !box.querySelector('.ord,.empty')) renderOrders();
 }
 function renderOrders(){
   const box = $('#ordersList');
@@ -3013,8 +3053,8 @@ function shrinkImage(file, size, quality){
     scroller.addEventListener('touchcancel', function(){ if(!busy) reset(); pulling = false; }, {passive:true});
   }
 
-  const homeRefresh = async function(){ if(typeof loadShops === 'function') await loadShops(); };
-  const ordersRefresh = async function(){ if(typeof loadOrders === 'function') await loadOrders(); };
+  const homeRefresh = async function(){ if(typeof loadShops === 'function') await loadShops(true); };
+  const ordersRefresh = async function(){ if(typeof loadOrders === 'function') await loadOrders(true); };
 
   make(document.body, document.getElementById('app'), function(){
     if(typeof S !== 'undefined' && S.tab === 'orders') return ordersRefresh();
@@ -3220,7 +3260,7 @@ async function registerSW(){
 }
 async function pushState(){
   const btn = $('#pushBtn'); if(!btn) return;
-  const cfg = await rpc('customer_push_config', {}).catch(function(){ return null; });
+  const cfg = await rpcCached('customer_push_config', {}, 300000).catch(function(){ return null; });
   if(!cfg || !cfg.vapid){ btn.textContent = 'الإشعارات هتتفعّل قريب'; btn.disabled = true; return; }
   const perm = (typeof Notification !== 'undefined') ? Notification.permission : 'denied';
   if(perm === 'granted' && navigator.serviceWorker){
@@ -3241,7 +3281,7 @@ async function enablePush(){
     alert(TXT('عشان الإشعارات تشتغل على الآيفون: اضغط زرار المشاركة في Safari ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح التطبيق من الأيقونة وفعّل الإشعارات.','To get notifications on iPhone: Share in Safari → Add to Home Screen, then open the app from the icon and enable notifications.'));
     return;
   }
-  const cfg = await rpc('customer_push_config', {}).catch(function(){ return null; });
+  const cfg = await rpcCached('customer_push_config', {}, 300000).catch(function(){ return null; });
   if(!cfg || !cfg.vapid){ toast(TXT('الإشعارات لسه مش متفعّلة من الإدارة.','Notifications are not enabled yet.')); return; }
   const perm = await Notification.requestPermission();
   if(perm !== 'granted'){ toast(TXT('لازم توافق على الإشعارات من إعدادات المتصفح.','You need to allow notifications.')); return; }
