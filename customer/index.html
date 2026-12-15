@@ -231,9 +231,12 @@ nav.tabs button.on .ind{width:16px;height:3px;border-radius:2px;background:var(-
 #toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--dark);color:#fff;
   padding:12px 18px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transition:all .22s;z-index:200;pointer-events:none;max-width:86vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
-@keyframes sp{to{transform:rotate(360deg)}}
-.skel{background:linear-gradient(90deg,#EDEAE2 25%,#F6F4EE 50%,#EDEAE2 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:14px}
+.spin{width:13px;height:20px;display:inline-block;flex:none;background-color:currentColor;
+  -webkit-mask:url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='400 72 218 880'><polygon points='410.18,82.44 431.31,612.24 516.68,584.5 608.13,943.41 592.94,393.17 501.88,422.76'/></svg>") no-repeat center/contain;
+  mask:url("data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='400 72 218 880'><polygon points='410.18,82.44 431.31,612.24 516.68,584.5 608.13,943.41 592.94,393.17 501.88,422.76'/></svg>") no-repeat center/contain;
+  animation:boltPulse .7s ease-in-out infinite;vertical-align:-4px}
+@keyframes boltPulse{0%,100%{opacity:.45;transform:scale(.86)}50%{opacity:1;transform:scale(1.06)}}
+.skel{background:linear-gradient(90deg,#EFE9DE 25%,#FCF6EC 50%,#EFE9DE 75%);background-size:200% 100%;animation:sk 1.1s infinite;border-radius:14px}
 @keyframes sk{to{background-position:-200% 0}}
 
 
@@ -741,16 +744,21 @@ nav.tabs .carttab.on .ind{opacity:1}
 
 /* ---------- Pull to refresh ---------- */
 .ptrspace{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
-  transition:height .24s var(--ease)}
-.ptrspace .ptrk{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
-  background:conic-gradient(#E81E18 calc(var(--p,0) * 1%), #EFE4D2 0);box-shadow:0 6px 16px rgba(9,22,19,.16);
-  opacity:0;transform:scale(.86);transition:opacity .2s var(--ease),transform .2s var(--ease)}
+  transition:height .2s var(--ease)}
+.ptrspace .ptrk{width:46px;height:46px;display:grid;place-items:center;flex:none;position:relative;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, rgba(255,148,0,.20) 0 44%, rgba(255,148,0,.09) 60%, rgba(255,148,0,0) 74%);
+  opacity:0;transform:scale(.86);transition:opacity .18s var(--ease),transform .18s var(--ease)}
 .ptrspace.on .ptrk{opacity:1;transform:scale(1)}
-.ptrspace .ptrk:before{content:"";position:absolute;width:36px;height:36px;border-radius:50%;background:var(--paper)}
-.ptrspace .ptrk svg{position:relative;width:19px;height:19px;fill:#FF9400;stroke:none;transition:fill .15s}
-.ptrspace .ptrk.ready svg{fill:#E81E18}
-.ptrspace .ptrk.busy{animation:ptrspin 1s linear infinite}
-@keyframes ptrspin{to{transform:scale(1) rotate(360deg)}}
+.ptrspace .ptrk:before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(#E81E18 calc(var(--p,0) * 1%), rgba(232,30,24,0) 0);
+  -webkit-mask:radial-gradient(circle, transparent 61%, #000 63%);mask:radial-gradient(circle, transparent 61%, #000 63%);opacity:.85}
+.ptrspace .ptrk svg{position:relative;width:15px;height:24px;fill:#FF9400;stroke:none;transition:fill .15s;
+  filter:drop-shadow(0 2px 6px rgba(255,148,0,.4))}
+.ptrspace .ptrk.ready svg{fill:#E81E18;filter:drop-shadow(0 2px 6px rgba(232,30,24,.45))}
+.ptrspace .ptrk.busy{animation:ptrPulse .7s ease-in-out infinite}
+.ptrspace .ptrk.busy svg{animation:boltShine .7s ease-in-out infinite}
+@keyframes ptrPulse{0%,100%{transform:scale(.94)}50%{transform:scale(1.05)}}
+@keyframes boltShine{0%,100%{opacity:.72}50%{opacity:1;filter:drop-shadow(0 0 11px rgba(255,205,10,.85))}}
 @media (prefers-reduced-motion: reduce){
   .ptrspace,.ptrspace .ptrk,.ptrspace .ptrk svg{transition:none}
   .ptrspace .ptrk.busy{animation:none}
@@ -779,7 +787,7 @@ nav.tabs .carttab.on .ind{opacity:1}
     <img class="sp-logo" src="../brand/speedforce-logo-white.svg" alt="Speed Force">
     <span class="sp-shine"></span>
   </div>
-  <div class="sp-bolt"><svg viewBox="0 0 24 24" fill="#FFCD0A"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z"/></svg></div>
+  <div class="sp-bolt"><svg viewBox="400 72 218 880" fill="#FFCD0A"><polygon points="410.18,82.44 431.31,612.24 516.68,584.5 608.13,943.41 592.94,393.17 501.88,422.76"/></svg></div>
 </div>
 
 
@@ -2988,7 +2996,7 @@ function shrinkImage(file, size, quality){
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MAX = 92, THRESH = 56, DAMP = 0.55;
   let busy = false;
-  const BOLT = '<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z"/></svg>';
+  const BOLT = '<svg viewBox="400 72 218 880" aria-hidden="true"><polygon points="410.18,82.44 431.31,612.24 516.68,584.5 608.13,943.41 592.94,393.17 501.88,422.76"/></svg>';
 
   function topOf(sc){ if(sc === window) return (window.scrollY || document.documentElement.scrollTop || 0); return sc.scrollTop || 0; }
 
