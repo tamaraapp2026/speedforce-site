@@ -760,6 +760,7 @@ nav.tabs .carttab.on .ind{opacity:1}
 .fld .eye:active{background:rgba(255,255,255,.10)}
 .fld .eye.on{color:#FFCD0A}
 @media (prefers-reduced-motion: reduce){.fld .eye{transition:none}}
+.cour .act.hide{display:none}
 </style>
 </head>
 <body data-app="customer">
@@ -2565,7 +2566,7 @@ function renderTrack(o){
   if(st === 'accepted' || st === 'picked') setTimeout(function(){ startTrackMap(o); }, 60);
 }
 function etaGuess(o){
-  var at = new Date(Number(o.createdAt) + (Number(o.prepMins) || 20) * 60000);
+  var at = new Date(Number(o.createdAt || o.created_at || Date.now()) + (Number(o.prepMins) || 20) * 60000);
   if(isNaN(at.getTime())) return '—';
   try{
     var t = new Intl.DateTimeFormat(isEN() ? 'en-GB' : 'ar-EG', {timeZone:'Africa/Cairo', hour:'2-digit', minute:'2-digit'}).format(at);
