@@ -47,8 +47,10 @@ header .brandMark,#shopName{cursor:pointer}
 /* shell */
 header{background:#fff;border-top:3px solid var(--brand);border-bottom:1px solid var(--line);padding:0 14px;padding-top:env(safe-area-inset-top);display:block;position:sticky;top:0;z-index:50}
 header .htop{display:flex;align-items:center;gap:10px;padding:6px 0 4px;border-bottom:1px dashed #EFE8DA}
-header .hclock{font-size:12.5px;font-weight:700;color:#6C7772;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .hlive{font-size:11.5px;font-weight:700;color:var(--ok);display:flex;align-items:center;gap:5px;margin-inline-start:auto}
+header .hclock{font-size:12.5px;font-weight:700;color:#6C7772;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-inline-end:auto}
+header .htop .out{font-size:12px;padding:6px 10px;min-height:32px;border-radius:10px}
+header .htop .rf{width:34px;height:34px;flex:0 0 34px}
+header .hlive{font-size:11.5px;font-weight:700;color:var(--ok);display:flex;align-items:center;gap:5px}
 header .hlive i{width:7px;height:7px;background:var(--ok);border-radius:50%;display:block;animation:pulse 2s infinite}
 header .hlive.off{color:var(--bad)}
 header .hlive.off i{background:var(--bad);animation:none}
@@ -262,6 +264,7 @@ button{font-size:15px}
     <div class="htop">
       <span class="hclock" id="hdClock">—</span>
       <span class="hlive" id="live"><i></i><span id="liveTxt">متصل</span></span>
+      <button class="out" id="logoutBtn">خروج</button>
       <button class="rf" id="rfBtn" type="button" aria-label="تحديث الصفحة" title="تحديث الصفحة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></button>
     </div>
     <div class="hmain">
@@ -270,7 +273,6 @@ button{font-size:15px}
       <div class="nm" id="shopName" title="بيانات المطعم" role="button" tabindex="0">—</div>
       <div class="hactions">
         <button class="new" id="newOrderBtn"><span class="pl">+</span> طلب</button>
-        <button class="out" id="logoutBtn">خروج</button>
       </div>
     </div>
   </header>
@@ -431,7 +433,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.42';
+const SHOP_BUILD = '2026-12-15.43';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
