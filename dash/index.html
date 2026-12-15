@@ -2564,9 +2564,7 @@ function driverProfile(id){
       }).join('')}
     </div>
     <input type="file" accept="image/*" id="docFile" style="display:none">
-    <div data-pc="1" class="f" style="margin-top:10px"><label>تغيير كلمة السر</label>
-      <div style="display:flex;gap:8px"><input id="np_${id}" type="password" placeholder="كلمة سر جديدة" style="flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#FBF7EE">
-      <button class="btn sm" data-setpass="${id}">حفظ</button></div></div>
+    <div data-pc="1" class="row-btns" style="margin-top:10px"><button class="btn ghost" data-setpass="${id}">تغيير كلمة السر</button></div>
     <div class="row-btns">
       <button class="btn ghost" data-toggle="${id}">${d.active===false?'تشغيل الحساب':'إيقاف الحساب'}</button>
       ${isAdmin()?`<button class="btn ghost" data-kill="${id}">إنهاء الجلسات</button>`:''}
@@ -2721,7 +2719,18 @@ document.addEventListener('click', async (e) => {
     }catch(err){ alert(errText(err)); }
     return; }
   const sp = e.target.closest('[data-setpass]');
-  if(sp){ if(!isAdmin()){ alert('هذه العملية من صلاحيات الأدمن فقط'); return; } const id=sp.dataset.setpass; const v=(document.getElementById('np_'+id)||{}).value||''; if(v.trim().length<3){ alert('كلمة السر قصيرة جدًا'); return; } patch('/drivers/'+id,{password:v.trim()}).then(()=>{alert('تم التغيير'); closeModal(); refresh();}); return; }
+  if(sp){ if(!isAdmin()){ alert('هذه العملية من صلاحيات الأدمن فقط'); return; }
+    const id = sp.dataset.setpass;
+    openModal('<div class="sh"><h3>تغيير كلمة سر المندوب</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
+      + '<div class="sb"><div class="f"><label>كلمة السر الجديدة</label><input id="npPass" type="password" placeholder="٨ حروف وأرقام على الأقل" autocomplete="new-password"></div>'
+      + '<div class="hint">لازم ٨ حروف/أرقام على الأقل، ومش أرقام بس.</div>'
+      + '<div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button><button class="btn" data-dosetpass="'+esc(id)+'">حفظ</button></div></div>');
+    return; }
+  const dsp = e.target.closest('[data-dosetpass]');
+  if(dsp){ const id = dsp.dataset.dosetpass; const v = ((document.getElementById('npPass')||{}).value||'').trim();
+    if(v.length<8){ alert('كلمة السر لازم ٨ حروف أو أرقام على الأقل'); return; }
+    patch('/drivers/'+id,{password:v}).then(function(){ alert('تم التغيير'); closeModal(); refresh(); }).catch(function(err){ alert(errText(err)); });
+    return; }
   const tg = e.target.closest('[data-toggle]');
   if(tg){ if(!isAdmin()){ alert('هذه العملية من صلاحيات الأدمن فقط'); return; } const d=S.drivers[tg.dataset.toggle]; await patch('/drivers/'+tg.dataset.toggle,{active:!(d.active!==false)}); closeModal(); refresh(); return; }
   const kl = e.target.closest('[data-kill]');
@@ -3002,7 +3011,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.54';
+const DASH_BUILD = '2026-12-15.55';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
