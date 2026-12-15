@@ -270,6 +270,9 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
         <input type="file" id="pfLogoFile" accept="image/*" style="display:none">
       </div>
       <label>العنوان</label><input id="pfArea" placeholder="الشارع / المنطقة">
+      <label>منطقة العمل</label>
+      <select id="pfAreaSel" style="display:block;width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #E7E1D3;border-radius:11px;font-size:13px;background:#fff;font-family:inherit"><option value="">— بدون منطقة —</option></select>
+      <div id="pfFeeBox" style="margin-top:10px"></div>
       <label>الوصف</label><textarea id="pfNotes" rows="3" placeholder="نبذة قصيرة تظهر للعميل"></textarea>
       <label>اللوكيشن على الخريطة</label>
       <div id="pfMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E7E1D3;margin-bottom:6px"></div>
@@ -380,7 +383,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.30';
+const SHOP_BUILD = '2026-12-15.31';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -754,6 +757,17 @@ async function loadProfile(){
     document.getElementById('pfLng').value = p.lng != null ? p.lng : '';
     var prev = document.getElementById('pfLogoPrev');
     if(p.logo){ prev.src = p.logo; prev.style.display = 'block'; } else { prev.removeAttribute('src'); prev.style.display = 'none'; }
+    PF.feeLocked = !!p.feeLocked; PF.areaFee = Number(p.areaFee) || 0;
+    var sel = document.getElementById('pfAreaSel');
+    if(sel){
+      var opts = ['<option value="">— بدون منطقة —</option>'];
+      (p.areas || []).forEach(function(a){
+        opts.push('<option value="' + esc(a.name) + '">' + esc(a.name) + ' · ' + money(a.fee) + ' ج.م توصيل</option>');
+      });
+      sel.innerHTML = opts.join('');
+      sel.value = p.areaName || '';
+    }
+    renderPfFee(p);
     initProfileMap(p.lat, p.lng);
   }catch(e){ toast(errText(e)); }
 }
@@ -811,6 +825,19 @@ function shrinkImage(file, maxW){
     fr.onerror = rej; fr.readAsDataURL(file);
   });
 }
+function renderPfFee(p){
+  var box = document.getElementById('pfFeeBox'); if(!box) return;
+  var fee = Number(p.fee) || 0;
+  if(PF.feeLocked){
+    box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;background:#FBF7EE;border:1.5px solid #E7E1D3;border-radius:11px;padding:11px 13px">'
+      + '<span style="font-size:12px;font-weight:800;color:#3D4A46">رسوم التوصيل</span>'
+      + '<b style="font-size:15px">' + money(fee) + ' ج.م</b>'
+      + '<span style="font-size:11px;color:#6C7772;margin-inline-start:auto">محددة من الإدارة حسب المنطقة — مش قابلة للتعديل</span></div>';
+  } else {
+    box.innerHTML = '<label style="display:block;margin:11px 0 5px;font-size:12px;font-weight:700;color:#3D4A46">رسوم التوصيل (ج.م)</label>'
+      + '<input id="pfFeeInput" inputmode="decimal" dir="ltr" value="' + fee + '" style="display:block;width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #E7E1D3;border-radius:11px;font-size:13px;background:#fff;font-family:inherit">';
+  }
+}
 document.addEventListener('click', async function(e){
   if(!e.target || e.target.id !== 'pfSave') return;
   var name = (document.getElementById('pfName').value || '').trim();
@@ -822,12 +849,21 @@ document.addEventListener('click', async function(e){
     lat: (document.getElementById('pfLat').value || '').trim(),
     lng: (document.getElementById('pfLng').value || '').trim()
   };
+  var selEl = document.getElementById('pfAreaSel');
+  if(selEl && selEl.value) body.areaName = selEl.value;
+  if(!PF.feeLocked){
+    var fEl = document.getElementById('pfFeeInput');
+    if(fEl) body.fee = Math.max(0, Number(fEl.value) || 0);
+  }
   if(PF.logo) body.logo = PF.logo;
   var btn = e.target; btn.disabled = true; btn.textContent = 'بيتحفظ…';
   try{
     var p = await rpc('shop_update_profile', {p_token: S.token, p: body});
     PF.logo = p.logo || PF.logo;
     document.getElementById('shopName').textContent = p.name || name;
+    S.shop = Object.assign({}, S.shop, {name: p.name, fee: p.fee, area: p.area, areaName: p.areaName});
+    PF.feeLocked = !!p.feeLocked; PF.areaFee = Number(p.areaFee) || 0;
+    renderPfFee(p);
     toast('تم حفظ بيانات المطعم');
   }catch(err){ toast(errText(err)); }
   btn.disabled = false; btn.textContent = 'حفظ البيانات';
