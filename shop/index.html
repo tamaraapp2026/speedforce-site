@@ -341,7 +341,7 @@ button{font-size:15px}
 </div>
 <div id="ptr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></div>
   <div class="wrap">
-    <div class="tabs" id="tabs"><button data-t="orders" class="on">الطلبات</button><button data-t="items">الأصناف والأسعار</button><button data-t="profile">بيانات المطعم</button></div>
+    <div class="tabs" id="tabs"><button data-t="orders" class="on">الطلبات</button><button data-t="items">الأصناف والأسعار</button><button data-t="profile">بيانات المطعم</button><button data-t="support">الدعم</button></div>
     <div id="viewOrders">
     <div id="todayBar" style="font-size:11.5px;color:#6C7772;font-weight:700;margin-bottom:10px;display:flex;gap:10px;flex-wrap:wrap">
       <span id="todayDate"></span><span id="todayTime"></span>
@@ -364,6 +364,21 @@ button{font-size:15px}
       <div class="ihead2"><b>أصناف المطعم وأسعارها</b><button class="btn" id="newItemBtn" style="padding:9px 13px;font-size:12px">+ صنف جديد</button></div>
       <div id="itemsList"></div>
       <div class="hint2">الأصناف دي هي نفسها اللي بتظهر في «+ طلب» وفي البورد، فأي تعديل هنا بيظهر هناك على طول. «إيقاف مؤقت» بيشيل الصنف من قائمة الطلب من غير ما يتمسح.</div>
+    </div>
+    <div id="viewSupport" class="hide">
+      <div class="ihead2"><b>الدعم</b></div>
+      <div class="hint2" style="margin-bottom:10px">ابعت للإدارة أي مشكلة في الطلبات أو الحساب، وهيظهرلك ردهم هنا.</div>
+      <label>نوع المشكلة</label>
+      <select id="spKind" style="display:block;width:100%;box-sizing:border-box;padding:15px 16px;border:1.5px solid #E7E1D3;border-radius:13px;font-size:16px;background:#fff;font-family:inherit">
+        <option value="order">مشكلة في طلب</option>
+        <option value="account">مشكلة في الحساب</option>
+        <option value="payment">مشكلة في الحساب المالي</option>
+        <option value="other">استفسار آخر</option>
+      </select>
+      <label>نص الشكوى</label>
+      <textarea id="spBody" rows="4" placeholder="اكتب المشكلة بالتفصيل…"></textarea>
+      <div class="row-btns"><button class="btn primary" id="spSend" style="min-height:52px;font-size:16px">إرسال التذكرة</button></div>
+      <div id="spList" style="margin-top:16px"></div>
     </div>
     <div id="viewProfile" class="hide">
       <style>
@@ -502,7 +517,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.55';
+const SHOP_BUILD = '2026-12-15.56';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -1229,11 +1244,45 @@ function switchTab(t){
   if(vp) vp.classList.toggle('hide', t !== 'profile');
   if(t === 'items') loadItems();
   if(t === 'profile') loadProfile();
+  var vs = document.getElementById('viewSupport'); if(vs) vs.classList.toggle('hide', t !== 'support');
+  if(t === 'support') loadShopTickets();
 }
 async function loadItems(){
   try{ ITEMS = await rpc('shop_items_list', {p_token:S.token}) || []; }catch(e){ ITEMS = []; }
   renderItems();
 }
+async function loadShopTickets(){
+  var box = document.getElementById('spList'); if(!box) return;
+  try{
+    var arr = await rpc('shop_tickets', {p_token:S.token}) || [];
+    box.innerHTML = arr.length ? arr.map(function(t){
+      var st = t.status === 'open' ? 'جديدة' : (t.status === 'replying' ? 'جاري الرد' : 'مغلقة');
+      var cls = t.status === 'open' ? 'ready' : (t.status === 'replying' ? '' : 'rejected');
+      var msgs = (t.messages||[]).map(function(m){
+        var mine = m.author === 'customer';
+        return '<div style="margin:6px 0;font-size:13px;line-height:1.6;color:' + (mine?'#3D4A46':'#0B7A46') + '">'
+          + '<b>' + (mine?'أنت':'الإدارة') + ':</b> ' + esc(m.body||'') + '</div>';
+      }).join('');
+      return '<div class="icard" style="margin-bottom:10px"><div class="ih"><b>' + esc(t.code||'') + ' · ' + esc(t.kind||'') + '</b>'
+        + '<span class="spacer"></span><span class="chip ' + cls + '">' + st + '</span></div>'
+        + '<div class="is">' + esc((t.body||'').slice(0,120)) + '</div>' + msgs + '</div>';
+    }).join('') : '<div class="empty">مفيش تذاكر سابقة</div>';
+  }catch(e){ box.innerHTML = '<div class="empty">' + esc(errText(e)) + '</div>'; }
+}
+document.addEventListener('click', async function(e){
+  if(!e.target || e.target.id !== 'spSend') return;
+  var b = e.target;
+  var body = (document.getElementById('spBody').value || '').trim();
+  if(body.length < 3){ toast('اكتب المشكلة الأول'); return; }
+  b.disabled = true; b.textContent = 'بيتبعت…';
+  try{
+    var r = await rpc('shop_ticket_create', {p_token:S.token, p:{kind: document.getElementById('spKind').value, body: body}});
+    document.getElementById('spBody').value = '';
+    toast('تم إرسال التذكرة ' + (r && r.code ? r.code : ''));
+    loadShopTickets();
+  }catch(err){ toast(errText(err)); }
+  b.disabled = false; b.textContent = 'إرسال التذكرة';
+});
 function renderItems(){
   const box = document.getElementById('itemsList'); if(!box) return;
   if(!ITEMS.length){ box.innerHTML = '<div class="empty">لا توجد أصناف بعد — اضغط «+ صنف جديد»</div>'; return; }
