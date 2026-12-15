@@ -2498,7 +2498,14 @@ async function refreshTrack(first){
   if(dEl) dEl.textContent = (t.distanceKm != null) ? (arNum(t.distanceKm) + ' كم') : '';
   if(eEl) eEl.textContent = (t.etaMin != null) ? (TXT('حوالي ','About ') + arNum(t.etaMin) + TXT(' دقيقة',' min')) : '—';
   if(aEl){
-    if(t.ageSec == null) aEl.textContent = 'المندوب لسه مابدأش يبعت موقعه';
+    const lv2 = TRK.live;
+    const ago = function(sec){ return sec < 60 ? TXT('قبل ' + arNum(sec) + ' ثانية','just now') : TXT('منذ ' + arNum(Math.round(sec/60)) + ' دقيقة','' + Math.round(sec/60) + ' min ago'); };
+    if(lv2 && lv2.assigned && lv2.ageSec != null){
+      const sec = Math.max(0, Math.round(lv2.ageSec));
+      aEl.textContent = lv2.isOnline
+        ? TXT('بيبعت موقعه دلوقتي · آخر تحديث ','Sharing live · updated ') + ago(sec)
+        : TXT('المندوب مش متصل دلوقتي · آخر موقع ','Courier offline · last seen ') + ago(sec);
+    } else if(t.ageSec == null) aEl.textContent = 'المندوب لسه مابدأش يبعت موقعه';
     else if(t.ageSec < 45) aEl.textContent = 'الآن';
     else if(t.ageSec < 3600) aEl.textContent = isEN() ? (arNum(Math.round(t.ageSec/60)) + ' min ago') : ('منذ ' + arNum(Math.round(t.ageSec/60)) + ' دقيقة');
     else aEl.textContent = isEN() ? (arNum(Math.round(t.ageSec/3600)) + ' hr ago') : ('منذ ' + arNum(Math.round(t.ageSec/3600)) + ' ساعة');
