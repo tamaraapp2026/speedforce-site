@@ -731,21 +731,21 @@ nav.tabs .carttab .ind{opacity:0}
 nav.tabs .carttab.on .ind{opacity:1}
 
 /* ---------- Pull to refresh ---------- */
-#ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;z-index:9000;width:46px;height:46px;border-radius:50%;
-  transform:translate(-50%,-80px);opacity:0;pointer-events:none;display:grid;place-items:center;
-  background:conic-gradient(#E81E18 calc(var(--p,0) * 1%), #F1E7D6 0);box-shadow:0 8px 22px rgba(9,22,19,.20);
-  transition:opacity .18s var(--ease)}
-#ptr.on{opacity:1}
-#ptr:before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--paper)}
-#ptr svg{position:relative;width:20px;height:20px;fill:#FF9400;stroke:none;transition:transform .18s var(--ease)}
-#ptr.ready svg{fill:#E81E18;transform:scale(1.12)}
-#ptr.busy{animation:ptrspin 1s linear infinite}
-#ptr.busy svg{fill:#E81E18}
-@keyframes ptrspin{to{transform:translate(-50%,0) rotate(360deg)}}
+.ptrspace{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  transition:height .24s var(--ease)}
+.ptrspace .ptrk{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:conic-gradient(#E81E18 calc(var(--p,0) * 1%), #EFE4D2 0);box-shadow:0 6px 16px rgba(9,22,19,.16);
+  opacity:0;transform:scale(.86);transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.ptrspace.on .ptrk{opacity:1;transform:scale(1)}
+.ptrspace .ptrk:before{content:"";position:absolute;width:36px;height:36px;border-radius:50%;background:var(--paper)}
+.ptrspace .ptrk svg{position:relative;width:19px;height:19px;fill:#FF9400;stroke:none;transition:fill .15s}
+.ptrspace .ptrk.ready svg{fill:#E81E18}
+.ptrspace .ptrk.busy{animation:ptrspin 1s linear infinite}
+@keyframes ptrspin{to{transform:scale(1) rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){
-  #ptr{transition:none}
-  #ptr.busy{animation:none}
-  #ptr svg{transition:none}
+  .ptrspace,.ptrspace .ptrk,.ptrspace .ptrk svg{transition:none}
+  .ptrspace .ptrk.busy{animation:none}
+}
 }
 </style>
 </head>
@@ -2795,48 +2795,51 @@ function shrinkImage(file, size, quality){
 /* ================= Pull to refresh ================= */
 (function(){
   const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const el = document.createElement('div');
-  el.id = 'ptr';
-  el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z"/></svg>';
-  document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(el); });
-  if(document.body && document.body.appendChild) document.body.appendChild(el);
-
-  const MAX = 96, THRESH = 58, DAMP = 0.55;
+  const MAX = 92, THRESH = 56, DAMP = 0.55;
   let busy = false;
+  const BOLT = '<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z"/></svg>';
 
   function topOf(sc){ if(sc === window) return (window.scrollY || document.documentElement.scrollTop || 0); return sc.scrollTop || 0; }
 
-  function make(scroller, refresh){
+  function make(host, insertBefore, refresh){
+    if(!host) return;
+    const space = document.createElement('div');
+    space.className = 'ptrspace';
+    space.innerHTML = '<div class="ptrk"><span class="ring">' + BOLT + '</span></div>';
+    if(insertBefore && insertBefore.parentNode === host) host.insertBefore(space, insertBefore);
+    else host.insertBefore(space, host.firstChild);
+    const ring = space.querySelector('.ptrk');
     let startY = 0, dist = 0, pulling = false, lock = false;
 
     function setVisual(d){
-      const p = Math.min(100, Math.round(d / THRESH * 100));
-      el.style.setProperty('--p', p);
-      el.style.transform = 'translate(-50%,' + (RM ? -80 : (-80 + Math.min(d, MAX))) + 'px)';
-      el.classList.add('on');
-      el.classList.toggle('ready', d >= THRESH && !busy);
+      space.style.height = Math.min(d, MAX) + 'px';
+      ring.style.setProperty('--p', Math.min(100, Math.round(d / THRESH * 100)));
+      space.classList.add('on');
+      ring.classList.toggle('ready', d >= THRESH && !busy);
     }
     function reset(){
-      el.classList.remove('on','ready');
-      el.style.transform = 'translate(-50%,-80px)';
-      el.style.setProperty('--p', 0);
+      space.classList.remove('on');
+      ring.classList.remove('ready');
+      space.style.height = '0px';
+      ring.style.setProperty('--p', 0);
       dist = 0; pulling = false;
     }
     async function fire(){
       if(busy) return;
       busy = true;
-      el.classList.add('busy');
-      el.style.transform = 'translate(-50%,0)';
-      el.style.setProperty('--p', 100);
+      ring.classList.add('busy');
+      space.style.height = THRESH + 'px';
+      ring.style.setProperty('--p', 100);
       const t0 = Date.now();
       try{ await refresh(); }catch(e){}
-      const wait = Math.max(0, (RM ? 0 : 420) - (Date.now() - t0));
-      setTimeout(function(){ el.classList.remove('busy'); busy = false; reset(); }, wait);
+      const wait = Math.max(0, (RM ? 0 : 500) - (Date.now() - t0));
+      setTimeout(function(){ ring.classList.remove('busy'); busy = false; reset(); }, wait);
     }
+    const scroller = (host === document.body) ? window : host;
 
     scroller.addEventListener('touchstart', function(e){
       if(busy || e.touches.length !== 1) return;
-      if(topOf(scroller) > 0) { lock = true; return; }
+      if(topOf(scroller) > 0){ lock = true; return; }
       lock = false; startY = e.touches[0].clientY; dist = 0; pulling = false;
     }, {passive:true});
 
@@ -2851,29 +2854,22 @@ function shrinkImage(file, size, quality){
       setVisual(dist);
     }, {passive:false});
 
-    function end(){
+    scroller.addEventListener('touchend', function(){
       if(busy) return;
-      if(pulling && dist >= THRESH) fire();
-      else reset();
+      if(pulling && dist >= THRESH) fire(); else reset();
       pulling = false;
-    }
-    scroller.addEventListener('touchend', end, {passive:true});
+    }, {passive:true});
     scroller.addEventListener('touchcancel', function(){ if(!busy) reset(); pulling = false; }, {passive:true});
   }
 
-  const homeRefresh = async function(){
-    if(typeof loadShops === 'function') await loadShops();
-  };
-  const ordersRefresh = async function(){
-    if(typeof loadOrders === 'function') await loadOrders();
-  };
-  make(window, function(){
+  const homeRefresh = async function(){ if(typeof loadShops === 'function') await loadShops(); };
+  const ordersRefresh = async function(){ if(typeof loadOrders === 'function') await loadOrders(); };
+
+  make(document.body, document.getElementById('app'), function(){
     if(typeof S !== 'undefined' && S.tab === 'orders') return ordersRefresh();
     return homeRefresh();
   });
-
-  const shopBody = document.getElementById('shopBody');
-  if(shopBody) make(shopBody, async function(){
+  make(document.getElementById('shopScreen'), document.querySelector('#shopScreen .hd'), async function(){
     await homeRefresh();
     try{
       if(typeof S !== 'undefined' && S.shop){
@@ -2882,9 +2878,7 @@ function shrinkImage(file, size, quality){
       }
     }catch(e){}
   });
-
-  const trkBody = document.getElementById('trackBody');
-  if(trkBody) make(trkBody, async function(){
+  make(document.getElementById('trackBody'), document.querySelector('#trackBody > *'), async function(){
     try{
       if(typeof S !== 'undefined' && S.openOrder && typeof rpc === 'function'){
         const list = await rpc('customer_orders', {p_token: S.token});
