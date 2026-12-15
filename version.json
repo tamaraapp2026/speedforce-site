@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 75,
-    "versionName": "1.72",
-    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.72-vc75.apk",
+    "versionCode": 76,
+    "versionName": "1.73",
+    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.73-vc76.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-15T21:20:53+02:00",
-    "md5": "2d2d084f54c84d86aee6bee0c33af787",
-    "bytes": 4206818,
-    "notes": "لما المندوب يقفل التطبيق وهو متصل، حالة البث بتبقى أوفلاين فورًا على الخريطة (1.72)"
+    "publishedAt": "2026-12-15T21:25:05+02:00",
+    "md5": "26e0b30c6eb11d69ffa97ce20f8b8851",
+    "bytes": 4207624,
+    "notes": "مسار إذن «السماح دايماً» للموقع: كارت في حسابي + فتح إعدادات الأذونات (1.73)"
   },
   "dash": {
     "build": "2026-12-15.61",

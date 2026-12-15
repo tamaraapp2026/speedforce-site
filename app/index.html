@@ -815,6 +815,12 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#FFCD0A}
           <div class="tx"><div class="k">نطاق العمل</div><div class="v" id="accZone">—</div></div>
           <a class="go" id="accZoneMap" href="#" target="_blank" rel="noopener">الخريطة</a></div>
       </div>
+      <div class="sect" id="bgTitle" style="display:none">الموقع في الخلفية</div>
+      <div id="bgCard" style="display:none;margin:0 2px 14px;border:1px solid var(--line);border-radius:16px;padding:14px">
+        <div style="font-weight:800;font-size:14px" id="bgCardT">—</div>
+        <div style="font-size:12.5px;line-height:1.9;color:#BDB7AA;margin-top:6px" id="bgCardD">—</div>
+        <button class="btn blue" id="bgCardB" style="width:100%;margin-top:12px">افتح إعدادات الموقع</button>
+      </div>
       <div class="sect">الشكل والأصوات</div>
       <div class="rows">
         <div class="row"><div class="tx"><div class="k">الوضع الليلي</div><div class="v">فاتح أو غامق، ويفضل محفوظ</div></div>
@@ -1973,7 +1979,11 @@ function render(){
       return '<div class="row" style="margin-bottom:8px"><div class="tx"><div class="k">'+DN[x.dow]+'</div><div class="v" dir="ltr">'+hm(x.start)+' — '+hm(x.end)+'</div></div></div>';
     }).join('') : '<div class="empty">لا توجد شفتات محددة لك حتى الآن.</div>';
   }
-  $('#accLoc').textContent = S.locState==='ok' ? 'يعمل — يُرسل إلى الإدارة' : (S.locState==='denied' ? 'مغلق — يجب السماح بالموقع' : 'جارٍ التحديد...');
+  const _bg = bgPerm();
+  $('#accLoc').textContent = S.locState!=='ok'
+    ? (S.locState==='denied' ? 'مغلق — يجب السماح بالموقع' : 'جارٍ التحديد...')
+    : (_bg === 2 ? 'يعمل — يُرسل دايمًا (حتى والشاشة مقفولة)' : 'يعمل — أثناء الاستخدام بس');
+  try{ renderBgCard(); }catch(e){}
   const az = document.getElementById('accZone');
   if(az){
     if(!S.zone || (!S.zone.lat && !(S.zone.areas||[]).length)) az.textContent = 'غير محدد من الإدارة';
@@ -2279,6 +2289,40 @@ function gpsState(){
   return {ok:false, why: permDenied ? 'denied' : (providerOff ? 'off' : 'waiting'),
           problem: definite ? waited > 4000 : waited > 45000};
 }
+/* إذن الموقع: 0 مقفول، 1 أثناء الاستخدام، 2 دايمًا، -1 مش معروف (متصفح أو نسخة قديمة) */
+function bgPerm(){
+  const nat = locNative();
+  if(!nat || typeof nat.bg !== 'number') return -1;
+  return nat.bg;
+}
+function renderBgCard(){
+  const box = document.getElementById('bgCard');
+  if(!box) return;
+  const h = document.getElementById('bgTitle');
+  const t = document.getElementById('bgCardT');
+  const d = document.getElementById('bgCardD');
+  const b = document.getElementById('bgCardB');
+  const bg = bgPerm();
+  if(bg === 2 || bg === -1){ box.style.display='none'; if(h) h.style.display='none'; return; }
+  box.style.display='block'; if(h) h.style.display='block';
+  if(bg === 1){
+    t.textContent = 'الموقع شغّال أثناء الاستخدام بس';
+    d.textContent = 'عشان الإدارة تشوفك وانت مش فاتح التطبيق، اختار «السماح دايمًا». اضغط الزرار ثم: الأذونات ← الموقع ← السماح دايمًا.';
+    b.textContent = 'خلّي الموقع «دايمًا»';
+  } else {
+    t.textContent = 'سماح الموقع مطلوب';
+    d.textContent = 'التطبيق محتاج إذن الموقع عشان يبعت مكانك للإدارة وقت الشغل.';
+    b.textContent = 'افتح إعدادات الموقع';
+  }
+}
+(function(){
+  const b = document.getElementById('bgCardB');
+  if(!b) return;
+  b.addEventListener('click', function(){
+    try{ if(window.SfdNative && SfdNative.askBgLocation){ SfdNative.askBgLocation(); return; } }catch(e){}
+    try{ location.href = 'sfd://settings/locperm'; }catch(e){}
+  });
+})();
 function checkGate(){
   if(!S.driver) return;
   const offline = navigator.onLine === false;
