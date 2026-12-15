@@ -182,6 +182,34 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
 @media (max-width:400px){
   header .nm{max-width:24vw}
 }
+
+/* ---------- تكبير الواجهة للقراءة المريحة على الموبايل ---------- */
+html{-webkit-text-size-adjust:100%}
+body{font-size:16px;line-height:1.55}
+.wrap{padding:16px 14px 34px;max-width:680px}
+header{height:calc(66px + env(safe-area-inset-top));gap:10px;padding:0 14px}
+header .hlogo{width:34px;height:34px;border-radius:10px}
+header .brandMark{width:32px;height:32px}
+header .nm{font-size:15px;max-width:32vw;padding-right:10px}
+header .live{font-size:12.5px}
+header .rf{width:44px;height:44px;flex:0 0 44px;border-radius:14px}
+header .rf svg{width:21px;height:21px}
+header .new{font-size:16px;padding:13px 18px;min-height:50px;border-radius:15px;gap:8px}
+header .new .pl{font-size:19px;line-height:1}
+.out{font-size:14px;padding:11px 15px;border-radius:12px;min-height:44px}
+.obar{padding:12px 14px}
+.obar .t{font-size:14px}
+.obar button{font-size:14px;padding:12px 17px;border-radius:12px;min-height:44px}
+.tabs{gap:9px;margin-bottom:14px}
+.tabs button{font-size:15.5px;padding:15px 10px;border-radius:15px}
+input,select,textarea{font-size:16px!important;padding:15px 16px!important;min-height:52px;border-radius:13px!important}
+textarea{min-height:110px}
+#viewProfile label{font-size:14.5px!important;margin:15px 0 7px!important}
+button{font-size:15px}
+.chips button{font-size:14px;padding:11px 16px;min-height:44px}
+.icard .ia button{font-size:14px;padding:11px 15px;min-height:44px}
+#pfLogoBtn{font-size:14px!important;padding:12px 16px!important;min-height:46px}
+#pfSave{min-height:54px;font-size:17px!important}
 </style>
 <link rel="stylesheet" href="../theme/sfd-tokens.css?v=24">
 <link rel="stylesheet" href="../theme/app-theme.css?v=24">
@@ -383,7 +411,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.33';
+const SHOP_BUILD = '2026-12-15.34';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
