@@ -1029,7 +1029,7 @@ nav.tabs .carttab.on .ind{opacity:1}
       </div>
       <div class="cod"><svg class="" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="11" rx="3"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg> <div>الدفع عند الاستلام — بتدفع للمندوب لما يوصلك.</div></div>
       <div class="err" id="ckErr" style="color:#B42318;font-size:13px;font-weight:700;margin-top:12px;min-height:18px"></div>
-      <button type="button" id="ckSupport" style="display:none;width:100%;margin-top:8px;background:#FDECEC;color:#B42318;border:1.5px solid #F3C9C4;border-radius:13px;padding:11px;font-size:13px;font-weight:900">كلّم الدعم</button>
+      <button type="button" id="ckSupport" style="display:none;width:100%;margin-top:8px;background:#FDECEC;color:#B42318;border:1.5px solid #F3C9C4;border-radius:13px;padding:11px;font-size:13px;font-weight:900">راسل الدعم</button>
     </div>
     <div class="pf">
       <div class="tot"><span>قيمة الطلب</span><span id="ckSub">0 ج.م</span></div>
@@ -1078,7 +1078,7 @@ nav.tabs .carttab.on .ind{opacity:1}
 <script>
 const SB_URL = 'https://zstdrnxubdkxgcsufltp.supabase.co';
 const SB_KEY = 'sb_publishable_UiYOWL0tfua8hckIQqOF0A_RFoDVkf6';
-const BUILD = '2026-12-11.01';
+const BUILD = '2026-12-15.02';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3091,11 +3091,6 @@ async function openSupport(orderId){
 function renderSupport(){
   const c = SUP.cfg || {};
   let h = '';
-  if(c.calls && c.phone){
-    h += '<a class="btn" id="supCall" href="tel:' + esc(c.phone) + '" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:10px">'
-      + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2.2 1.6a12 12 0 0 0 5.6 5.6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6 3Z"/></svg>'
-      + TXT('اتصل بالدعم','Call support') + '</a>';
-  }
   if(c.messages){
     h += '<div style="font-size:12.5px;font-weight:900;margin:4px 2px 8px;color:#3B3A36">' + TXT('ابعت رسالة للدعم','Message support') + '</div>'
       + '<div id="supKinds" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'
