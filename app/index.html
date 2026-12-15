@@ -3746,7 +3746,23 @@ document.addEventListener('touchcancel', function(){ if(PTR.on){ PTR.on = false;
   set(false);
 })();
 window.addEventListener('pagehide', function(){ try{ pushLive(null, true, true); }catch(e){} });
-document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden' && !liveOnline()) { try{ pushLive(null, true, true); }catch(e){} } });
+/* المندوب قفل التطبيق: بنبعت is_online=false فورًا حتى لو كان متصل، عشان ما يفضلش ظاهر لايف على الخريطة بموقع قديم. */
+function goOfflineNow(){
+  if(!(S.driver && S.token)) return;
+  const body = JSON.stringify({p_token:S.token, p_lat:null, p_lng:null, p_online:false});
+  try{
+    const url = SB_URL + '/rest/v1/rpc/driver_live_location?apikey=' + encodeURIComponent(SB_KEY);
+    if(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], {type:'application/json'}))){
+      LIVE_ON = false; return;
+    }
+  }catch(e){}
+  try{ pushLive(null, true, true); }catch(e){}
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'hidden' && !liveOnline()) goOfflineNow();
+});
+window.addEventListener('pagehide', goOfflineNow);
+window.addEventListener('beforeunload', goOfflineNow);
 </script>
 </body>
 </html>

@@ -1,13 +1,13 @@
 {
   "app": {
-    "versionCode": 74,
-    "versionName": "1.71",
-    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.71-vc74.apk",
+    "versionCode": 75,
+    "versionName": "1.72",
+    "url": "https://tamaraapp2026.github.io/speedforce-site/SFD-Driver-1.72-vc75.apk",
     "minVersionCode": 12,
-    "publishedAt": "2026-12-15T21:00:44+02:00",
-    "md5": "b879007d903aef457ec3d62af53d4628",
-    "bytes": 4206519,
-    "notes": "تنبيه الـ GPS بقى دقيق: ما بيفتحش تنبيه كاذب في البورد، وبيتصالح مع السيرفر وبيقول للمندوب السبب (1.71)"
+    "publishedAt": "2026-12-15T21:20:53+02:00",
+    "md5": "2d2d084f54c84d86aee6bee0c33af787",
+    "bytes": 4206818,
+    "notes": "لما المندوب يقفل التطبيق وهو متصل، حالة البث بتبقى أوفلاين فورًا على الخريطة (1.72)"
   },
   "dash": {
     "build": "2026-12-15.59",
