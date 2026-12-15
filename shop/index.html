@@ -383,7 +383,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.31';
+const SHOP_BUILD = '2026-12-15.32';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -861,7 +861,8 @@ document.addEventListener('click', async function(e){
     var p = await rpc('shop_update_profile', {p_token: S.token, p: body});
     PF.logo = p.logo || PF.logo;
     document.getElementById('shopName').textContent = p.name || name;
-    S.shop = Object.assign({}, S.shop, {name: p.name, fee: p.fee, area: p.area, areaName: p.areaName});
+    S.shop = Object.assign({}, S.shop, {name: p.name, fee: p.fee, area: p.area, areaName: p.areaName, logo: p.logo});
+    applyBrand({name: p.name, logo: p.logo, brandColor: (S.shop || {}).brandColor});
     PF.feeLocked = !!p.feeLocked; PF.areaFee = Number(p.areaFee) || 0;
     renderPfFee(p);
     toast('تم حفظ بيانات المطعم');
