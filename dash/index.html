@@ -1196,6 +1196,10 @@ async function refresh(){
     const [orders, drivers, staff, alerts, threads] = await Promise.all([get('/orders'), get('/drivers'), get('/staff'), get('/alerts'), get('/threads')]);
     S.orders = orders || {}; S.drivers = drivers || {}; S.staff = staff || {};
     S.alerts = alerts || []; S.threads = threads || [];
+    if(!S.shopWarnAt || Date.now() - S.shopWarnAt > 60000){
+      S.shopWarnAt = Date.now();
+      rpc('staff_shop_close_warnings', {p_token: S.token}).then(function(w){ S.shopWarn = w || []; renderAlerts(); }).catch(function(){});
+    }
     if(S.user && S.user.role==='staff'){
       const list = Object.values(S.staff);
       const me = list.filter(x => nrm(x.phone) === nrm(S.user.phone))[0];
@@ -1751,6 +1755,20 @@ function renderStaffTable(){
     }).join('') + '</tbody></table>'
     : '<div class="empty">لا توجد حسابات موظفين</div>';
 }
+function beepDash(){
+  try{
+    var C = window.AudioContext || window.webkitAudioContext; if(!C) return;
+    var ctx = new C(), t0 = ctx.currentTime;
+    [0, 0.4].forEach(function(off){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 760;
+      g.gain.setValueAtTime(0.0001, t0+off); g.gain.exponentialRampToValueAtTime(0.3, t0+off+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0+off+0.35);
+      o.connect(g); g.connect(ctx.destination); o.start(t0+off); o.stop(t0+off+0.36);
+    });
+    setTimeout(function(){ try{ ctx.close(); }catch(e){} }, 1200);
+  }catch(e){}
+}
 function dismissedAlerts(){
   try{ return new Set(JSON.parse(localStorage.getItem('sfd_dismissed_alerts') || '[]')); }catch(e){ return new Set(); }
 }
@@ -1774,6 +1792,13 @@ function renderAlerts(){
     S.shownAlerts.push(String(a.id));
     const age = a.createdAt ? Math.max(0, Math.round((Date.now() - a.createdAt)/60000)) : null;
     parts.push(esc((a.kind==='net'?'انقطاع نت':'GPS مقفول') + ': ' + a.driverName + (age!=null ? ' — من ' + age + ' دقيقة' : '')));
+  });
+  (S.shopWarn||[]).forEach(function(w){
+    if(ds.has('shop' + w.id)) return;
+    S.shownAlerts.push('shop' + w.id);
+    parts.push(esc('مطعم ' + (w.shopName||'') + ' هيقفل ' + (w.closeAt||'') + (w.minutesToClose!=null ? ' (باقي ' + Math.round(w.minutesToClose) + ' دقيقة)' : '')));
+    if(!S._warnBeeped) S._warnBeeped = {};
+    if(!S._warnBeeped[w.id]){ S._warnBeeped[w.id] = 1; beepDash(); }
   });
   const n = parts.length;
   if(n){
@@ -3110,7 +3135,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.60';
+const DASH_BUILD = '2026-12-15.61';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
