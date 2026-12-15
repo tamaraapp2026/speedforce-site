@@ -140,7 +140,7 @@ header .rf.busy svg{animation:boltPulse .72s ease-in-out infinite}
   #invoice{display:block !important}
 }
 html,body{overscroll-behavior-y:contain}
-#ptr{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;color:#444;z-index:60;opacity:0;transform:translateY(-46px);transition:opacity .15s, transform .12s;pointer-events:none}
+#ptr{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;margin-left:-19px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff;border:1.5px solid #F1EADC;box-shadow:0 6px 18px rgba(9,22,19,.18);display:flex;align-items:center;justify-content:center;color:#444;z-index:60;opacity:0;transform:translateY(-46px);transition:opacity .15s, transform .12s;pointer-events:none}
 #ptr.spin .bolt svg path{animation:boltPulse .72s ease-in-out infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .wrap{padding:14px 14px 28px;max-width:620px;margin:0 auto}
@@ -558,7 +558,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.62';
+const SHOP_BUILD = '2026-12-15.63';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
