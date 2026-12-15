@@ -45,7 +45,16 @@ header .brandMark,#shopName{cursor:pointer}
 .err{color:var(--bad);font-size:13px;font-weight:600;margin-top:10px;min-height:18px}
 
 /* shell */
-header{background:#fff;border-top:3px solid var(--brand);border-bottom:1px solid var(--line);padding:0 16px;padding-top:env(safe-area-inset-top);height:calc(60px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+header{background:#fff;border-top:3px solid var(--brand);border-bottom:1px solid var(--line);padding:0 14px;padding-top:env(safe-area-inset-top);display:block;position:sticky;top:0;z-index:50}
+header .htop{display:flex;align-items:center;gap:10px;padding:6px 0 4px;border-bottom:1px dashed #EFE8DA}
+header .hclock{font-size:12.5px;font-weight:700;color:#6C7772;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .hlive{font-size:11.5px;font-weight:700;color:var(--ok);display:flex;align-items:center;gap:5px;margin-inline-start:auto}
+header .hlive i{width:7px;height:7px;background:var(--ok);border-radius:50%;display:block;animation:pulse 2s infinite}
+header .hlive.off{color:var(--bad)}
+header .hlive.off i{background:var(--bad);animation:none}
+header .hmain{position:relative;display:flex;align-items:center;gap:10px;min-height:58px}
+header .hmain .brandMark{position:absolute;left:50%;transform:translateX(-50%);height:30px;width:auto;max-width:42%;object-fit:contain;pointer-events:none}
+header .hactions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
 header .wm{font-weight:700;letter-spacing:3px;font-size:17px}
 header .nm{font-size:12.5px;font-weight:700;color:var(--brand);border-right:1px solid var(--line);padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 header .sp{flex:1}
@@ -248,14 +257,20 @@ button{font-size:15px}
 
 <div id="shell" class="hide">
   <header>
-    <img id="hdrLogo" class="hlogo hide" alt="" title="بيانات المطعم" role="button" tabindex="0">
-    <img class="brandMark" src="../brand/sfd-mark.svg" alt="SFD" height="26" title="بيانات المطعم" role="button" tabindex="0">
-    <div class="nm" id="shopName" title="بيانات المطعم" role="button" tabindex="0">—</div>
-    <div class="sp"></div>
-    <div class="live" id="live"><i></i><span id="liveTxt">متصل</span></div>
-    <button class="rf" id="rfBtn" type="button" aria-label="تحديث البيانات" title="تحديث البيانات"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></button>
-    <button class="new" id="newOrderBtn"><span class="pl">+</span> طلب</button>
-    <button class="out" id="logoutBtn">خروج</button>
+    <div class="htop">
+      <span class="hclock" id="hdClock">—</span>
+      <span class="hlive" id="live"><i></i><span id="liveTxt">متصل</span></span>
+      <button class="rf" id="rfBtn" type="button" aria-label="تحديث الصفحة" title="تحديث الصفحة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></button>
+    </div>
+    <div class="hmain">
+      <img id="hdrLogo" class="hlogo hide" alt="" title="بيانات المطعم" role="button" tabindex="0">
+      <img class="brandMark" src="../brand/speedforce-logo-color.svg" alt="Speed Force Delivery" title="Speed Force Delivery">
+      <div class="nm" id="shopName" title="بيانات المطعم" role="button" tabindex="0">—</div>
+      <div class="hactions">
+        <button class="new" id="newOrderBtn"><span class="pl">+</span> طلب</button>
+        <button class="out" id="logoutBtn">خروج</button>
+      </div>
+    </div>
   </header>
   <div class="obar" id="openBar"><span class="t" id="openTxt">المطعم مفتوح — بيوصلك طلبات جديدة</span><button id="openBtn">إغلاق المطعم</button></div>
   <div id="ptr"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5v5h-5"/></svg></div>
@@ -414,7 +429,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.38';
+const SHOP_BUILD = '2026-12-15.39';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -466,7 +481,7 @@ async function login(){
   finally{ btn.disabled = false; btn.textContent = 'دخول'; }
 }
 $('#loginBtn').addEventListener('click', login);
-$('#rfBtn').addEventListener('click', manualRefresh);
+$('#rfBtn').addEventListener('click', function(){ location.reload(); });
 $('#pw').addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
 $('#lu').addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
 
@@ -522,6 +537,17 @@ function shopSlugFromUrl(){
   }catch(e){}
   try{ return localStorage.getItem(K_SLUG) || ''; }catch(e){ return ''; }
 }
+function tickClock(){
+  const el = document.getElementById('hdClock'); if(!el) return;
+  const d = new Date();
+  const days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  let h = d.getHours(); const m = d.getMinutes();
+  const ap = h < 12 ? 'ص' : 'م';
+  h = h % 12; if(h === 0) h = 12;
+  el.textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' · ' + h + ':' + (m < 10 ? '0' + m : m) + ' ' + ap;
+}
+tickClock(); setInterval(tickClock, 15000);
 function applyKind(k){
   const kind = (String(k || '').toLowerCase() === 'shop') ? 'shop' : 'restaurant';
   S.kind = kind;
@@ -543,7 +569,6 @@ function applyBrand(b){
     if(lg){ el.src = lg; el.classList.remove('hide'); }
     else { el.classList.add('hide'); el.removeAttribute('src'); }
   });
-  const bm = document.querySelector('header .brandMark'); if(bm) bm.style.display = lg ? 'none' : '';
   const bl = document.querySelector('#login .brandLogin'); if(bl) bl.style.display = lg ? 'none' : '';
   let fl = document.getElementById('favShop');
   if(!fl){ fl = document.createElement('link'); fl.id = 'favShop'; fl.rel = 'icon'; document.head.appendChild(fl); }
