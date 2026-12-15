@@ -251,6 +251,12 @@ header .new:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(0,0,0,.16
       <div class="hint2">الأصناف دي هي نفسها اللي بتظهر في «+ طلب» وفي البورد، فأي تعديل هنا بيظهر هناك على طول. «إيقاف مؤقت» بيشيل الصنف من قائمة الطلب من غير ما يتمسح.</div>
     </div>
     <div id="viewProfile" class="hide">
+      <style>
+      #viewProfile label{display:block;margin:11px 0 5px;font-size:12px;font-weight:700;color:#3D4A46}
+      #viewProfile input,#viewProfile textarea{display:block;width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #E7E1D3;border-radius:11px;font-size:13px;background:#fff;font-family:inherit}
+      #viewProfile .f2{display:flex;gap:8px}#viewProfile .f2>div{flex:1;min-width:0}
+      #viewProfile .ihead2{margin-bottom:6px}
+      </style>
       <div class="ihead2"><b>بيانات المطعم أو المحل</b></div>
       <label>اسم المطعم أو المحل</label><input id="pfName" placeholder="اسم المطعم">
       <label>اللوجو</label>
@@ -370,7 +376,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.28';
+const SHOP_BUILD = '2026-12-15.29';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
