@@ -165,6 +165,9 @@ html,body{max-width:100%;overflow-x:hidden}
 .leaflet-popup-content b{font-size:13px}
 .pin-driver{background:var(--ink);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:11px;font-weight:700;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .pin-driver.off{background:#97A09B}
+.pin-driver.stale{background:#97A09B;opacity:.75}
+.pin-driver.busy{border-color:#F5A200;box-shadow:0 0 0 3px rgba(245,162,0,.35)}
+.pin-driver .oc{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#091613;color:#fff;border-radius:6px;font-size:9.5px;padding:1px 5px;white-space:nowrap}
 @media(max-width:1050px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 .tabsbar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .tb{padding:9px 15px;border-radius:11px;font-size:12.5px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:#4A5551}
@@ -426,7 +429,8 @@ header .brandNarrow{display:none;flex:none}
       </div>
       <div>
         <div class="panel">
-          <div class="ph"><h3>خريطة المندوبين</h3><div class="sp"></div><span style="font-size:11px;color:var(--muted)" id="mapHint">يتم التحديث كل ٥ ثوانٍ</span></div>
+          <div class="ph"><h3>خريطة المندوبين</h3><div class="sp"></div><span style="font-size:11px;color:var(--muted)" id="mapHint">يتم التحديث كل ٥ ثوانٍ</span>
+          <span id="liveCount" style="font-size:11.5px;font-weight:800;color:#0B7A46;background:#E7F8F0;border:1px solid #CDEFDE;border-radius:999px;padding:3px 10px">٠ مندوبين متصلين</span></div>
           <div id="map"></div>
         </div>
       </div>
@@ -1083,7 +1087,8 @@ function start(){
   $('#login').style.display='none'; $('#shell').classList.remove('hide');
   $('#whoTxt').textContent = (S.user.name||'') + (S.user.role==='developer' ? ' · مطور' : (isAdmin()?' · أدمن':' · موظف'));
   document.querySelectorAll('.adminOnly').forEach(el => { el.style.display = isAdmin() ? '' : 'none'; });
-  initMap(); refresh(); if(S.timer) clearInterval(S.timer); S.timer = setInterval(refresh, 5000);
+  initMap(); refresh(); loadLive(); if(S.timer) clearInterval(S.timer); S.timer = setInterval(refresh, 5000);
+  if(S.liveTimer) clearInterval(S.liveTimer); S.liveTimer = setInterval(loadLive, 17000);
   try{ var tp = sessionStorage.getItem('sfdTab'); if(tp && tp !== 'main'){ var tb = document.querySelector('.tb[data-pg="' + tp + '"]'); if(tb) setTimeout(function(){ tb.click(); }, 400); } }catch(e){}
   setTimeout(restoreDrafts, 1200); setTimeout(restoreDrafts, 3000);
 }
@@ -1180,8 +1185,8 @@ function fmtDT(ms){ try{ return ms ? new Date(Number(ms)).toLocaleString(LOC(),{
 function cancelTrail(o){
   if(!o || (!o.cancelRequestedAt && !o.cancelDecidedAt)) return '';
   const rows = [];
-  if(o.cancelRequestedAt) rows.push('<div><b>طلب إلغاء</b> · '+esc(o.cancelRequestedBy||'العميل')+' · '+esc(fmtDT(o.cancelRequestedAt))+(o.cancelReason?' · السبب: '+esc(o.cancelReason):'')+'</div>');
-  if(o.cancelDecidedAt) rows.push('<div><b>'+(o.cancelDecision==='approved'?'موافقة على الإلغاء':'رفض الإلغاء')+'</b> · '+esc(o.cancelDecidedBy||'الإدارة')+' · '+esc(fmtDT(o.cancelDecidedAt))+'</div>');
+  if(o.cancelRequestedAt) rows.push('<div><b>طلب إلغاء</b> · '+esc(o.cancelRequestedBy||'العميل')+' · '+esc(fmtDT(o.cancelRequestedAt))+(o.cancelReason?' · سبب العميل: '+esc(o.cancelReason):'')+'</div>');
+  if(o.cancelDecidedAt) rows.push('<div><b>'+(o.cancelDecision==='approved'?'موافقة على الإلغاء':'رفض الإلغاء')+'</b> · '+esc(o.cancelDecidedBy||'الإدارة')+' · '+esc(fmtDT(o.cancelDecidedAt))+(o.cancelDecisionReason?' · سبب القرار: '+esc(o.cancelDecisionReason):'')+'</div>');
   return '<div class="ctrail">'+rows.join('')+'</div>';
 }
 function openCancelDecide(id, approve){
@@ -1340,11 +1345,57 @@ function initMap(){
   }).addTo(S.map);
 }
 
+function liveAge(r){ return r && r.updatedAt ? Math.max(0, now() - Number(r.updatedAt)) : 1e9; }
+function agoTxt(ms){ const s=Math.round(ms/1000); if(s<60) return 'قبل '+s+' ثانية'; const m=Math.round(s/60); if(m<60) return 'قبل '+m+' دقيقة'; return 'قبل '+Math.round(m/60)+' ساعة'; }
+async function loadLive(){
+  try{
+    const arr = await rpc('staff_live_locations', {p_token:S.token}) || [];
+    const m = {};
+    arr.forEach(function(r){
+      const id = r.driverId || r.driver_id; if(!id) return;
+      m[id] = { driverId:id, name:r.name||'', phone:r.phone||'',
+                lat:Number(r.lat!==undefined?r.lat:r.lat), lng:Number(r.lng!==undefined?r.lng:r.lng),
+                accuracy:Number(r.accuracy||0),
+                updatedAt:Number(r.updatedAt!==undefined?r.updatedAt:r.updated_at),
+                isOnline:(r.isOnline!==undefined ? !!r.isOnline : !!r.is_online) };
+    });
+    S.live = m;
+  }catch(e){ S.live = S.live || {}; }
+  renderLiveMarkers();
+}
+function renderLiveMarkers(){
+  if(!S.map) return;
+  S.liveMarkers = S.liveMarkers || {};
+  const seen = new Set();
+  let count = 0;
+  Object.values(S.live||{}).forEach(function(r){
+    if(!r.lat || !r.lng) return;
+    const age = liveAge(r);
+    if(age > 3600000) return;
+    const online = r.isOnline && age < 180000;
+    if(online) count++;
+    const busy = ordersArr().find(o => o.driverId === r.driverId && ['new','accepted','picked'].includes(o.status));
+    seen.add(r.driverId);
+    const html = '<div class="pin-driver '+(online?'':'stale')+(busy?' busy':'')+'" style="position:relative">'+esc(initials(r.name||''))+(busy?'<span class="oc">#'+esc(busy.code||'')+'</span>':'')+'</div>';
+    const icon = L.divIcon({html, className:'', iconSize:[30,30], iconAnchor:[15,15]});
+    const popup = '<b>'+esc(r.name||'—')+'</b><br>'+esc(r.phone||'')+'<br>'
+      + (busy ? ('الطلب الحالي: #'+esc(busy.code||'')+' · '+esc(busy.customer||'')) : 'مفيش طلب شغال')
+      + '<br>آخر تحديث: '+(online?agoTxt(age):('<span style="color:#B42318">الاتصال اتقطع · '+agoTxt(age)+'</span>'));
+    if(S.liveMarkers[r.driverId]){ S.liveMarkers[r.driverId].setLatLng([r.lat,r.lng]).setIcon(icon).setPopupContent(popup); }
+    else { S.liveMarkers[r.driverId] = L.marker([r.lat,r.lng],{icon}).addTo(S.map).bindPopup(popup); }
+  });
+  Object.keys(S.liveMarkers).forEach(id => { if(!seen.has(id)){ S.map.removeLayer(S.liveMarkers[id]); delete S.liveMarkers[id]; } });
+  const lc = document.getElementById('liveCount');
+  if(lc) lc.textContent = arNum(count) + ' مندوبين متصلين';
+}
+
 function renderMap(){
   if(!S.map) return;
+  renderLiveMarkers();
   const seen = new Set();
   driversArr().forEach(d => {
     if(!d.lat || !d.lng) return;
+    if(S.live && S.live[d.id]) return;
     seen.add(d.id);
     const on = online(d);
     const html = `<div class="pin-driver ${on?'':'off'}">${esc(initials(d.name))}</div>`;
@@ -2951,7 +3002,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.51';
+const DASH_BUILD = '2026-12-15.52';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
