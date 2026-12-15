@@ -230,7 +230,7 @@ button{font-size:15px}
 /* ---------- شاشات الكمبيوتر ---------- */
 @media (min-width:1024px){
   body{font-size:17px}
-  .wrap{max-width:1320px;padding:24px 28px 44px}
+  .wrap{max-width:1320px!important;padding:24px 28px 44px!important}
   #orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
   #orders > *{margin:0!important}
   #itemsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
@@ -253,7 +253,7 @@ button{font-size:15px}
   #viewProfile input,#viewProfile textarea,#viewProfile select{font-size:16px!important}
 }
 @media (min-width:1440px){
-  .wrap{max-width:1460px}
+  .wrap{max-width:1460px!important}
   #orders{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
@@ -479,7 +479,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.46';
+const SHOP_BUILD = '2026-12-15.47';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
