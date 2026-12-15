@@ -94,6 +94,11 @@ header .live i{width:7px;height:7px;background:var(--ok);border-radius:50%;displ
 .chip.picked{background:#E8F0FF;color:#1E6BFF}
 .chip.delivered{background:#E7F8F0;color:var(--ok)}
 .chip.rejected{background:#FDE9E7;color:var(--bad)}
+.chip.pending_cancel{background:#FDE9E7;color:#B42318;font-weight:800}
+.chip.cancelled{background:#F1F3F2;color:#5B6663}
+.cancelWarn{display:flex;gap:8px;align-items:center;background:#FEF3F2;border:1.5px solid #F8C9C4;color:#B42318;border-radius:11px;padding:8px 11px;margin:8px 0 4px;font-size:12.5px;font-weight:800}
+.ctrail{margin-top:9px;border-top:1px dashed #E7E1D3;padding-top:8px;font-size:11.5px;color:#5B6663;line-height:1.9}
+.ctrail b{color:#091613}
 select.sel{font-size:11.5px;font-weight:600;padding:6px 8px;border:1.5px solid var(--line);border-radius:9px;background:#fff;max-width:150px}
 #map{height:430px;width:100%;background:#EDE6D8}
 .drow{display:flex;align-items:center;gap:11px;padding:12px 16px;border-bottom:1px solid #F1EADC}
@@ -228,6 +233,8 @@ header .btn.ghost:hover{background:rgba(255,255,255,.16)}
 .chip.picked{background:var(--gold-soft);color:#8A5A00}
 .chip.delivered{background:#E7F8F0;color:#12B76A}
 .chip.rejected{background:#FDE9E7;color:#E81E18}
+.chip.pending_cancel{background:#FDE9E7;color:#B42318;font-weight:800}
+.chip.cancelled{background:#F1F3F2;color:#5B6663}
 .btn{border-radius:var(--r-md);font-weight:800;font-size:13px;padding:10px 16px}
 .btn.sm{padding:8px 13px;font-size:12px}
 .btn.primary{background:#091613;color:#fff}
@@ -350,7 +357,7 @@ header .brandNarrow{display:none;flex:none}
   </header>
   <div class="wrap">
     <div class="tabsbar">
-      <button class="tb on" data-pg="main">الطلبات والخريطة</button>
+      <button class="tb on" data-pg="main">الطلبات والخريطة <span class="badge hide" id="bCancel">0</span></button>
       <button class="tb" data-pg="drivers">المندوبين</button>
       <button class="tb" data-pg="shops">المطاعم والمحلات</button>
       <button class="tb" data-pg="cust">طلبات العملاء <span class="badge hide" id="bCust">0</span></button>
@@ -752,7 +759,7 @@ function setLang(l){
   }catch(e){}
 })();
 
-const STATUS = {new:'قيد الانتظار',held:'بانتظار موافقتك',accepted:'مقبول',picked:'تم الاستلام',delivered:'تم التسليم',rejected:'مرفوض'};
+const STATUS = {new:'قيد الانتظار',held:'بانتظار موافقتك',accepted:'مقبول',picked:'تم الاستلام',delivered:'تم التسليم',rejected:'مرفوض',pending_cancel:'طلب إلغاء',cancelled:'ملغي'};
 const S = {orders:{}, drivers:{}, staff:{}, filter:'all', map:null, markers:{}, orderMarkers:{}, pickMarkers:{}, admin:false, user:null, timer:null,
   alerts:[], threads:[], zone:null, audit:[], meta:{}, page:'main', chatDriver:null, chatMsgs:[], areaMap:null, zoneLayer:null,
   sndMuted:false, seenInit:false, seenOrders:{}, seenUnread:0, seenExt:0, seenLate:{}, seenShift:{}, shops:[], shopKind:'all'};
@@ -1168,6 +1175,36 @@ async function refresh(){
 }
 
 function ordersArr(){ return Object.entries(S.orders).map(([id,o])=>({id,...o})); }
+
+function fmtDT(ms){ try{ return ms ? new Date(Number(ms)).toLocaleString(LOC(),{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—'; }catch(e){ return '—'; } }
+function cancelTrail(o){
+  if(!o || (!o.cancelRequestedAt && !o.cancelDecidedAt)) return '';
+  const rows = [];
+  if(o.cancelRequestedAt) rows.push('<div><b>طلب إلغاء</b> · '+esc(o.cancelRequestedBy||'العميل')+' · '+esc(fmtDT(o.cancelRequestedAt))+(o.cancelReason?' · السبب: '+esc(o.cancelReason):'')+'</div>');
+  if(o.cancelDecidedAt) rows.push('<div><b>'+(o.cancelDecision==='approved'?'موافقة على الإلغاء':'رفض الإلغاء')+'</b> · '+esc(o.cancelDecidedBy||'الإدارة')+' · '+esc(fmtDT(o.cancelDecidedAt))+'</div>');
+  return '<div class="ctrail">'+rows.join('')+'</div>';
+}
+function openCancelDecide(id, approve){
+  const o = S.orders[id] || {};
+  openModal('<div class="sh"><h3>'+(approve?'موافقة على الإلغاء':'رفض الإلغاء')+' · #'+esc(o.code||'')+'</h3><button class="btn ghost sm" onclick="closeModal()">إغلاق</button></div>'
+    + '<div class="sb">'
+    + '<div class="hint">'+(approve
+        ? 'الطلب هيتلغي نهائيًا ومش هينزل لمناديب ولا هيتحسب.'
+        : 'الطلب هيرجع لحالته اللي كان عليها ('+esc(STATUS[o.statusBeforeCancel]||o.statusBeforeCancel||'قيد الانتظار')+') ويكمل زي عادي.')+'</div>'
+    + '<div class="f"><label>سبب القرار (اختياري)</label><textarea id="cdReason" rows="3" placeholder="مثال: العميل طلب الإلغاء قبل التجهيز"></textarea></div>'
+    + '<div class="row-btns"><button class="btn ghost" onclick="closeModal()">إلغاء</button>'
+    + '<button class="btn '+(approve?'danger':'')+'" data-canceldecide="'+esc(id)+'|'+(approve?'1':'0')+'">'+(approve?'تأكيد الإلغاء':'تأكيد الرفض')+'</button></div>'
+    + '</div>');
+}
+async function doCancelDecide(id, approve){
+  const reason = ((document.getElementById('cdReason')||{}).value || '').trim();
+  try{
+    const res = await rpc('staff_decide_cancel', {p_token:S.token, p_order:id, p_approve:approve, p_reason:(reason||null)});
+    if(res && res.id) S.orders[res.id] = res;
+    closeModal(); refresh();
+    dtoast(approve ? 'تم إلغاء الطلب' : 'تم رفض الإلغاء — الطلب رجع لحالته');
+  }catch(err){ alert(errText(err)); }
+}
 function prepEta(o){ return (o && o.createdAt && o.prepMins) ? (o.createdAt + Number(o.prepMins)*60000) : null; }
 function prepTxt(o){
   if(o.ready) return 'جاهز للاستلام';
@@ -1212,8 +1249,12 @@ function render(){
   $('#stFees').innerHTML = money(fees) + ' <small>ج.م</small>';
 
   const f = S.filter;
-  $('#filters').innerHTML = [['all','الكل'],['held','بانتظار موافقتك'],['new','قيد الانتظار'],['accepted','مقبول'],['picked','تم الاستلام'],['delivered','تم التسليم']]
+  $('#filters').innerHTML = [['all','الكل'],['pending_cancel','طلبات إلغاء'],['held','بانتظار موافقتك'],['new','قيد الانتظار'],['accepted','مقبول'],['picked','تم الاستلام'],['delivered','تم التسليم']]
     .map(([k,t]) => `<button data-f="${k}" class="${f===k?'on':''}">${t} <span style="opacity:.6">${arNum(k==='all'?all.length:all.filter(o=>o.status===k).length)}</span></button>`).join('');
+
+  const pendCancel = all.filter(o=>o.status==='pending_cancel').length;
+  const bc = document.getElementById('bCancel');
+  if(bc){ bc.textContent = arNum(pendCancel); bc.classList.toggle('hide', !pendCancel); }
 
   const q = String((document.getElementById('ordQ')||{}).value || '').trim().toLowerCase();
   const matchQ = o => !q || [o.code,o.customer,o.phone,o.address,o.pickup,(o.driverId && S.drivers[o.driverId] ? S.drivers[o.driverId].name : '')]
@@ -1224,18 +1265,23 @@ function render(){
     return `<div class="orow">
       <div class="main">
         <div class="r1"><span class="code">#${esc(o.code||'')}</span><span class="chip ${o.status}">${STATUS[o.status]||o.status}</span></div>
+        ${o.status==='pending_cancel'?`<div class="cancelWarn">⚠ العميل طالب يلغي الطلب — مستني قرارك</div>`:''}
         ${(o.status==='new'||o.status==='accepted')?chipPrep(o):''}
         <div class="nm">${esc(o.customer||'—')}</div>
         <div class="ad">${esc(o.address||'')}</div>
         ${o.pickup?`<div class="ad" style="color:#091613">الاستلام: ${esc(o.pickup)}</div>`:''}
         <div class="mt3">
           <div><span>سعر الأوردر</span><b>${money(o.amount)} ج.م</b></div>
-          <div><span>رسوم التوصيل</span><b>${money(o.fee)} ج.م</b></div>
-          <div class="t"><span>الإجمالي</span><b>${money((Number(o.amount)||0)+(Number(o.fee)||0))} ج.م</b></div>
+          <div><span>رسوم التوصيل</span><b>${money(o.fee)} ج.م</b>${o.areaName?` <span style="color:#6C7772;font-size:11px">(منطقة: ${esc(o.areaName)})</span>`:''}</div>
+          ${Number(o.tip||0)>0?`<div><span>إكرامية المندوب</span><b>${money(o.tip)} ج.م</b></div>`:''}
+          <div class="t"><span>المحصّل من العميل</span><b>${money((Number(o.amount)||0)+(Number(o.fee)||0)+(Number(o.tip)||0))} ج.م</b></div>
           <div class="d">${drv?`المندوب: <b>${esc(drv)}</b>`:'<span style="color:var(--warn);font-weight:700">غير موزَّع</span>'}</div>
         </div>
+        ${cancelTrail(o)}
       </div>
       <div class="acts2">
+        ${o.status==='pending_cancel'?`<button class="btn sm" data-cancelok="${o.id}">موافقة على الإلغاء</button>
+        <button class="btn danger sm" data-cancelno="${o.id}">رفض الإلغاء</button>`:''}
         ${o.status==='held'?`<button class="btn sm" data-approve="${o.id}">موافقة ونزول للمناديب</button>
         <button class="btn danger sm" data-holdreject="${o.id}">رفض الطلب</button>`:''}
         <select class="sel" data-assign="${o.id}"${o.status==='held'?' style="display:none"':''}>
@@ -1938,6 +1984,9 @@ document.addEventListener('click', async (e) => {
   const a = e.target.closest('[data-locate]');
   if(a){ const d = S.drivers[a.dataset.locate]; if(d&&d.lat){ S.map.setView([d.lat,d.lng],16); S.markers[a.dataset.locate] && S.markers[a.dataset.locate].openPopup(); } else alert('المندوب لا يرسل موقعه'); return; }
   const rd = e.target.closest('[data-ready]');
+  const cok = e.target.closest('[data-cancelok]'); if(cok){ openCancelDecide(cok.dataset.cancelok, true); return; }
+  const cno = e.target.closest('[data-cancelno]'); if(cno){ openCancelDecide(cno.dataset.cancelno, false); return; }
+  const cdc = e.target.closest('[data-canceldecide]'); if(cdc){ const parts=String(cdc.dataset.canceldecide).split('|'); doCancelDecide(parts[0], parts[1]==='1'); return; }
   if(rd){ const o = S.orders[rd.dataset.ready]||{}; await patch('/orders/'+rd.dataset.ready, {ready: !o.ready, readyAt: !o.ready?now():null}); refresh(); return; }
   const dd = e.target.closest('[data-del]');
   if(dd){ if(!isAdmin()){ alert('حذف الطلبات من صلاحيات الأدمن فقط'); return; } if(confirm('هل تريد حذف الطلب؟')){ await del('/orders/'+dd.dataset.del); refresh(); } return; }
@@ -2902,7 +2951,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.49';
+const DASH_BUILD = '2026-12-15.50';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
