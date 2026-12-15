@@ -2412,6 +2412,51 @@ function zoneChanged(from, to){
   renderZoneNotice();
   try{ if(S.view === 'radar') renderRadar(); }catch(e){}
 }
+function zoneTxt(v){
+  if(v == null) return '';
+  if(typeof v === 'string') return v;
+  if(typeof v === 'object'){
+    const n = v.name || '';
+    if(v.fee != null && n) return n + ' (توصيل ' + arNum(+v.fee) + ' ج.م)';
+    if(v.fee != null) return 'توصيل ' + arNum(+v.fee) + ' ج.م';
+    if(n) return n;
+    if(v.radius != null) return 'دايرة ' + arNum(Math.round((+v.radius || 0) / 100) / 10) + ' كم';
+    return '';
+  }
+  return String(v);
+}
+function zoneChangeText(lc, fallbackFrom, fallbackTo){
+  if(!lc || !lc.kind) return {from: fallbackFrom, to: fallbackTo};
+  let from = zoneTxt(lc.from) || (lc.areaName || '') || fallbackFrom;
+  let to = zoneTxt(lc.to) || (lc.areaName || '') || fallbackTo;
+  if(lc.kind === 'area_add') from = fallbackFrom;
+  if(lc.kind === 'area_del') to = 'المنطقة اتشالت';
+  return {from: from, to: to};
+}
+async function syncZoneState(){
+  if(!S.driver || !S.token) return;
+  let zs = null;
+  try{ zs = await rpc('public_zone_state', {}); }catch(e){ return; }
+  if(!zs || zs.ver == null) return;
+  const ver = +zs.ver;
+  const z = Object.assign({}, zs.zone || {});
+  if(zs.areas) z.areas = zs.areas;
+  if(S.zoneVer == null){
+    S.zoneVer = ver;
+    if(z.lat || z.radius) S.zone = z;
+    S.zoneSig = 'ver:' + ver;
+    return;
+  }
+  if(ver === S.zoneVer){
+    if(z.lat || z.radius) S.zone = z;
+    return;
+  }
+  const t = zoneChangeText(zs.lastChange, zoneLabel(S.zone), zoneLabel(z));
+  S.zoneVer = ver;
+  S.zone = z;
+  S.zoneSig = 'ver:' + ver;
+  zoneChanged(t.from, t.to);
+}
 function renderZoneNotice(){
   const el = document.getElementById('rdNotice'); if(!el) return;
   const n = S.zoneNotice;
@@ -2432,7 +2477,8 @@ async function loadConfig(){
     const prevSig = S.zoneSig;
     S.zone = c.zone || null;
     const newSig = zoneSig(S.zone);
-    if(prevSig == null){ S.zoneSig = newSig; }
+    if(S.zoneVer != null){ S.zoneSig = 'ver:' + S.zoneVer; }
+    else if(prevSig == null){ S.zoneSig = newSig; }
     else if(newSig !== prevSig){
       S.zoneSig = newSig;
       zoneChanged(zoneLabel(prevZone), zoneLabel(S.zone));
@@ -2451,6 +2497,7 @@ async function loadConfig(){
     S.annInit = true;
     notifyShift();
     renderSupportCall();
+    try{ syncZoneState(); }catch(e){}
     render();
   }catch(e){ sessionDead(e); }
 }
