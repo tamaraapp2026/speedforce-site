@@ -573,6 +573,7 @@ header .brandNarrow{display:none;flex:none}
             <div class="f"><label>خط الطول</label><input id="aLng" dir="ltr"></div>
           </div>
           <div class="f"><label>نصف القطر (متر)</label><input id="aRad" value="1500" dir="ltr"></div>
+          <div class="f"><label>سعر التوصيل للمنطقة (ج.م)</label><input id="aFee" inputmode="decimal" value="0" dir="ltr" placeholder="مثال: 15"></div>
           <div class="row-btns"><button class="btn sm primary" id="addArea">إضافة منطقة</button></div>
           <div id="areasList" style="margin-top:12px"></div>
         </div>
@@ -629,6 +630,13 @@ header .brandNarrow{display:none;flex:none}
             <select id="stPool"><option value="manual">أحدد المندوب بنفسي قبل ما الطلب ينزل</option><option value="nearest">توزيع تلقائي على أقرب مندوب بموقع حديث</option></select></div>
           <div class="row-btns"><button class="btn sm primary" id="stPoolSave">حفظ</button></div>
           <div class="hint">في وضع «الأقرب»: الطلب اللي مش موزّع بيتسند لوحده لأقرب مندوب عنده القبول التلقائي مفتوح وموقعه اتحدّث في آخر ١٠ دقايق، وبيتقبل فورًا ويوصله إشعار. لو مفيش مندوب بالمواصفات دي، الطلب بيفضل في القائمة يستلمه أي حد.</div>
+        </div>
+        <div class="panel">
+          <div class="ph"><h3>سعر التوصيل في تطبيق المحل</h3></div>
+          <div class="f"><label>المحل يقدر يعدّل سعر التوصيل؟</label>
+            <select id="stShopFee"><option value="0">مقفول — السعر من المنطقة اللي تحددها الإدارة</option><option value="1">مفتوح — المحل يقدر يكتب سعره</option></select></div>
+          <div class="row-btns"><button class="btn sm primary" id="stShopFeeSave">حفظ</button></div>
+          <div class="hint">لما يكون مقفول: سعر التوصيل بيتحدد تلقائيًا من سعر منطقة المحل اللي في تاب «المناطق»، والمحل بيشوفه للقراءة فقط في تطبيقه ومش يقدر يغيّره.</div>
         </div>
         <div class="panel">
           <div class="ph"><h3>طلبات المطاعم والمحلات</h3></div>
@@ -1119,6 +1127,7 @@ document.addEventListener('click', function(e){
   const tb = e.target.closest('[data-pg]'); if(tb){ goPage(tb.dataset.pg); return; }
   const th = e.target.closest('[data-thread]'); if(th){ openThread(th.dataset.thread); return; }
   const da = e.target.closest('[data-delarea]'); if(da){ delArea(+da.dataset.delarea); return; }
+  const ea = e.target.closest('[data-editarea]'); if(ea){ editArea(+ea.dataset.editarea); return; }
   const ph = e.target.closest('[data-photo]');
   if(ph){
     const o = S.orders[ph.dataset.photo] || {};
@@ -1140,6 +1149,7 @@ document.addEventListener('click', function(e){
   if(e.target.id === 'stPhotoSave'){ savePhotoSetting(); return; }
   if(e.target.id === 'stPoolSave'){ savePoolSetting(); return; }
   if(e.target.id === 'stShopFlowSave'){ saveShopFlowSetting(); return; }
+  if(e.target.id === 'stShopFeeSave'){ saveShopFeeSetting(); return; }
   if(e.target.id === 'lgRun'){ loadAudit(); return; }
   if(e.target.id === 'csvBtn'){ csvAudit(); return; }
   if(e.target.id === 'chatSend'){ sendChat(); return; }
@@ -1856,8 +1866,9 @@ function renderAreas(){
   const arr = z.areas || [];
   el.innerHTML = arr.length ? arr.map(function(a,i){
     return '<div class="drow"><div class="av">' + (i+1) + '</div>' +
-      '<div class="main"><div class="nm">' + esc(a.name) + '</div>' +
+      '<div class="main"><div class="nm">' + esc(a.name) + ' <span style="font-weight:800;color:#091613">· ' + money(+a.fee||0) + ' ج.م توصيل</span></div>' +
         '<div class="st">' + (+a.lat).toFixed(4) + ', ' + (+a.lng).toFixed(4) + ' · ' + Math.round(+a.radius||1500) + ' م</div></div>' +
+      '<button class="btn ghost sm" data-editarea="' + i + '">تعديل</button>' +
       '<button class="btn danger sm" data-delarea="' + i + '">حذف</button></div>';
   }).join('') : '<div class="empty">لا توجد مناطق — أضف أول منطقة</div>';
   drawZone();
@@ -1882,15 +1893,38 @@ async function addArea(){
   const name = document.getElementById('aName').value.trim();
   const lat = +document.getElementById('aLat').value, lng = +document.getElementById('aLng').value;
   const radius = +document.getElementById('aRad').value || 1500;
+  const fee = Math.max(0, +((document.getElementById('aFee')||{}).value || 0));
   if(!name){ alert('اكتب اسم المنطقة'); return; }
   if(!lat || !lng){ alert('اضغط على الخريطة أو اكتب الإحداثيات'); return; }
   try{
-    S.zone = await rpc('staff_add_area', {p_token:S.token, p:{name:name, lat:lat, lng:lng, radius:radius}});
+    S.zone = await rpc('staff_add_area', {p_token:S.token, p:{name:name, lat:lat, lng:lng, radius:radius, fee:fee}});
     document.getElementById('aName').value = '';
+    const fe = document.getElementById('aFee'); if(fe) fe.value = '0';
     document.getElementById('aLat').value = '';
     document.getElementById('aLng').value = '';
     renderAreas(); alert('تمت إضافة المنطقة');
   }catch(e){ alert(errText(e)); }
+}
+function editArea(i){
+  const a = ((S.zone || {}).areas || [])[i]; if(!a) return;
+  openModal('<div class="ph"><h3>تعديل المنطقة</h3><div class="sp"></div><button class="btn ghost sm" data-close="1">إغلاق</button></div>'
+    + '<div class="f"><label>اسم المنطقة أو الشارع</label><input id="eaName" value="' + esc(a.name||'') + '"></div>'
+    + '<div class="f2"><div class="f"><label>نصف القطر (متر)</label><input id="eaRad" dir="ltr" value="' + Math.round(+a.radius||1500) + '"></div>'
+    + '<div class="f"><label>سعر التوصيل (ج.م)</label><input id="eaFee" dir="ltr" inputmode="decimal" value="' + (+a.fee||0) + '"></div></div>'
+    + '<div class="row-btns"><button class="btn primary" id="eaSave">حفظ التعديل</button></div>');
+  const btn = document.getElementById('eaSave');
+  if(btn) btn.onclick = async function(){
+    const nm = (document.getElementById('eaName').value || '').trim();
+    if(!nm){ alert('اكتب اسم المنطقة'); return; }
+    btn.textContent = 'بيتحفظ…';
+    try{
+      S.zone = await rpc('staff_update_area', {p_token:S.token, p_index:i, p:{name:nm,
+        radius: Math.round(+document.getElementById('eaRad').value || 1500),
+        fee: Math.max(0, +document.getElementById('eaFee').value || 0)}});
+      document.getElementById('modal').classList.remove('on');
+      renderAreas(); alert('تم تعديل المنطقة');
+    }catch(e){ btn.textContent = 'حفظ التعديل'; alert(errText(e)); }
+  };
 }
 async function delArea(i){
   if(!confirm('حذف هذه المنطقة؟')) return;
@@ -1959,6 +1993,7 @@ async function loadSettings(){
     document.getElementById('stPhoto').value = (ft.photo === false ? '0' : '1');
     document.getElementById('stPool').value = (ft.auto_pool_rule === 'nearest' ? 'nearest' : 'manual');
     const sf = document.getElementById('stShopFlow'); if(sf) sf.value = (ft.shop_order_flow === 'approve' ? 'approve' : 'auto');
+    const sfe = document.getElementById('stShopFee'); if(sfe) sfe.value = (ft.shop_can_set_delivery_fee === true ? '1' : '0');
   }catch(e){}
 }
 async function saveSettings(){
@@ -1991,6 +2026,17 @@ async function savePoolSetting(){
       ? 'اتحفظ — أي طلب مش موزّع هيروح لوحده لأقرب مندوب بموقع حديث ويتقبل تلقائي.'
       : 'اتحفظ — الطلبات مش هتتوزّع لوحدها، إنت اللي تحدد المندوب.');
   }catch(e){ btn.textContent = 'حفظ'; alert(errText(e)); }
+}
+async function saveShopFeeSetting(){
+  const on = (document.getElementById('stShopFee') || {}).value === '1';
+  const btn = document.getElementById('stShopFeeSave');
+  if(btn) btn.textContent = 'بيتحفظ…';
+  try{
+    const r = await rpc('staff_set_feature', {p_token:S.token, p_key:'shop_can_set_delivery_fee', p_value:on});
+    S.meta.features = r || Object.assign({}, S.meta.features, {shop_can_set_delivery_fee:on});
+    if(btn) btn.textContent = 'حفظ';
+    alert(on ? 'اتحفظ — المحل يقدر يكتب سعر التوصيل بنفسه.' : 'اتحفظ — سعر التوصيل بقى مقفول للمحل وجاي من سعر المنطقة.');
+  }catch(e){ if(btn) btn.textContent = 'حفظ'; alert(errText(e)); }
 }
 async function saveShopFlowSetting(){
   const v = (document.getElementById('stShopFlow') || {}).value === 'approve' ? 'approve' : 'auto';
@@ -3011,7 +3057,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.56';
+const DASH_BUILD = '2026-12-15.57';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
