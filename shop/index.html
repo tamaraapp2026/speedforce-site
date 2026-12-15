@@ -226,6 +226,36 @@ button{font-size:15px}
 .icard .ia button{font-size:14px;padding:11px 15px;min-height:44px}
 #pfLogoBtn{font-size:14px!important;padding:12px 16px!important;min-height:46px}
 #pfSave{min-height:54px;font-size:17px!important}
+
+/* ---------- شاشات الكمبيوتر ---------- */
+@media (min-width:1024px){
+  body{font-size:17px}
+  .wrap{max-width:1320px;padding:24px 28px 44px}
+  #orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  #orders > *{margin:0!important}
+  #itemsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .tabs{gap:14px;margin-bottom:18px}
+  .tabs button{font-size:16.5px;padding:17px 18px;border-radius:16px}
+  .chips{gap:10px}
+  .chips button{font-size:15px;padding:12px 20px}
+  #todayBar{font-size:13.5px}
+  header{padding:0 24px}
+  header .htop{padding:8px 0 6px}
+  header .hclock{font-size:14px}
+  header .hmain{min-height:66px}
+  header .hmain .brandMark{height:40px!important;min-width:150px;max-width:32%}
+  header .hlogo{width:44px;height:44px;border-radius:12px}
+  header .new{font-size:17px;padding:15px 24px;min-height:54px}
+  header .htop .out{font-size:14px;padding:9px 16px;min-height:38px}
+  header .htop .rf{width:42px;height:42px;flex:0 0 42px}
+  #viewProfile,#viewItems{max-width:980px;margin:0 auto}
+  #viewProfile input,#viewProfile textarea,#viewProfile select{font-size:16px!important}
+}
+@media (min-width:1440px){
+  .wrap{max-width:1460px}
+  #orders{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 <link rel="stylesheet" href="../theme/sfd-tokens.css?v=24">
 <link rel="stylesheet" href="../theme/app-theme.css?v=24">
@@ -449,7 +479,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.45';
+const SHOP_BUILD = '2026-12-15.46';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
