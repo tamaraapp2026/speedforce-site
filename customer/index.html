@@ -679,6 +679,11 @@ header.top{background:var(--cream);border-radius:0;box-shadow:none;padding:calc(
 .trkmap #trkMap{position:absolute;inset:0}
 .trkmap .badge{position:absolute;bottom:26px;inset-inline-start:12px;background:rgba(9,22,19,.5);color:#fff;font-size:9.5px;
   font-weight:700;padding:4px 9px;border-radius:8px;backdrop-filter:blur(4px);z-index:500}
+.trkmap .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:56px 28px 40px}
+.trkmap .empty .in{display:grid;justify-items:center;gap:10px}
+.trkmap .empty svg{width:44px;height:44px;stroke:#B7AE99;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.trkmap .empty b{font-size:14px;color:#6E6757;font-weight:800}
+.trkmap .empty span{font-size:12px;color:#8C8471;font-weight:600;line-height:1.7;max-width:260px}
 .trkmap .top{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline:12px;display:flex;gap:8px;z-index:600}
 .trkmap .top .btn2{width:42px;height:42px;border-radius:14px;background:#fff;box-shadow:0 6px 16px rgba(9,22,19,.16);
   display:grid;place-items:center;border:0}
@@ -2465,9 +2470,11 @@ async function refreshTrack(first){
   const dEl = document.getElementById('trkDist'), eEl = document.getElementById('trkEta'),
         aEl = document.getElementById('trkAge'), nEl = document.getElementById('trkDriver'),
         cEl = document.getElementById('trkCall');
-  if(nEl) nEl.textContent = t.driver ? (t.driver.name + (t.driver.vehicle ? ' · ' + t.driver.vehicle : '')) : '—';
+  if(nEl) nEl.textContent = t.driver ? (t.driver.name + (t.driver.vehicle ? ' · ' + t.driver.vehicle : '')) : TXT('لسه بيتعيّن مندوب','Assigning a courier');
+  const sEl = document.getElementById('trkSub');
+  if(sEl) sEl.textContent = t.driver ? TXT('توصيل · ','Courier · ') : TXT('هنبلغك أول ما مندوب يستلم الطلب','We will notify you once a courier picks it up');
   if(cEl){ if(t.driver && t.driver.phone){ cEl.href = 'tel:' + t.driver.phone; cEl.classList.remove('hide'); } else { cEl.classList.add('hide'); } }
-  if(dEl) dEl.textContent = (t.distanceKm != null) ? (arNum(t.distanceKm) + ' كم') : '—';
+  if(dEl) dEl.textContent = (t.distanceKm != null) ? (arNum(t.distanceKm) + ' كم') : '';
   if(eEl) eEl.textContent = (t.etaMin != null) ? (TXT('حوالي ','About ') + arNum(t.etaMin) + TXT(' دقيقة',' min')) : '—';
   if(aEl){
     if(t.ageSec == null) aEl.textContent = 'المندوب لسه مابدأش يبعت موقعه';
@@ -2513,7 +2520,13 @@ function renderTrack(o){
   };
   const short = [TXT('تم التأكيد','Confirmed'), TXT('جاري التحضير','Preparing'), TXT('في الطريق','On the way'), TXT('تم التوصيل','Delivered')];
   const barW = Math.max(0, Math.min(100, (doneCount / (steps.length - 1)) * 100));
-  const head = '<div class="trkmap"><div id="trkMap"></div><span class="badge">خريطة توضيحية</span>'
+  const willMap = (st === 'accepted' || st === 'picked');
+  const mapEmpty = willMap ? '' : '<div class="empty"><div class="in">'
+    + '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>'
+    + '<b>' + TXT('مكان المندوب هيظهر هنا','The courier will show here') + '</b>'
+    + '<span>' + TXT('أول ما المندوب يستلم طلبك، هتشوف مكانه على الخريطة لحظة بلحظة.','As soon as a courier picks up your order, you will see them live on the map.') + '</span>'
+    + '</div></div>';
+  const head = '<div class="trkmap"><div id="trkMap"></div>' + mapEmpty + '<span class="badge">خريطة توضيحية</span>'
     + '<div class="top"><button class="btn2" id="trkBack"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
     + '<div class="sp"></div>'
     + '<a class="btn2" id="trkCall" href="#"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2.2 1.6a12 12 0 0 0 5.6 5.6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6 3Z"/></svg></a>'
@@ -2535,7 +2548,7 @@ function renderTrack(o){
         return '<div class="tstep ' + cls + '"><span class="d"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + STEP_ICON[ix] + '</svg></span><span>' + esc(short[ix] || s.t) + '</span></div>';
       }).join('') + '</div>'
     + '<div class="cour"><span class="p" id="trkAvatar">S</span>'
-    + '<div class="tx"><b id="trkDriver">—</b><span>' + TXT('توصيل · ','Courier · ') + '<span id="trkDist">—</span></span></div>'
+    + '<div class="tx"><b id="trkDriver">' + TXT('لسه بيتعيّن مندوب','Assigning a courier') + '</b><span><span id="trkSub">' + TXT('هنبلغك أول ما مندوب يستلم الطلب','We will notify you once a courier picks it up') + '</span><span id="trkDist"></span></span></div>'
     + '<div class="act"><a class="chat" id="trkChat" href="#"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H9l-5 4z"/></svg></a>'
     + '<a id="trkCall2" href="#"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h3l2 5-2.2 1.6a12 12 0 0 0 5.6 5.6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6 3Z"/></svg></a></div></div>'
     + '<div class="slim"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>'
