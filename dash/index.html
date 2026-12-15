@@ -1796,7 +1796,7 @@ function renderAlerts(){
   (S.shopWarn||[]).forEach(function(w){
     if(ds.has('shop' + w.id)) return;
     S.shownAlerts.push('shop' + w.id);
-    parts.push(esc('مطعم ' + (w.shopName||'') + ' هيقفل ' + (w.closeAt||'') + (w.minutesToClose!=null ? ' (باقي ' + Math.round(w.minutesToClose) + ' دقيقة)' : '')));
+    parts.push(esc((w.shopName||'المحل') + ' — هيقفل ' + (w.closeAt||'') + (w.minutesToClose!=null ? ' (باقي ' + Math.round(w.minutesToClose) + ' دقيقة)' : '')));
     if(!S._warnBeeped) S._warnBeeped = {};
     if(!S._warnBeeped[w.id]){ S._warnBeeped[w.id] = 1; beepDash(); }
   });
@@ -3135,7 +3135,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.61';
+const DASH_BUILD = '2026-12-15.62';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
