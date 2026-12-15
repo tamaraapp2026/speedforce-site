@@ -530,7 +530,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.59';
+const SHOP_BUILD = '2026-12-15.60';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -1264,6 +1264,7 @@ async function loadItems(){
   try{ ITEMS = await rpc('shop_items_list', {p_token:S.token}) || []; }catch(e){ ITEMS = []; }
   renderItems();
 }
+function kindAr(k){k=String(k||'');if(k==='order')return 'مشكلة في طلب';if(k==='account')return 'مشكلة في الحساب';if(k==='payment')return 'مشكلة في الحساب المالي';if(k==='other')return 'استفسار آخر';return k||'استفسار';}
 async function loadShopTickets(){
   var box = document.getElementById('spList'); if(!box) return;
   try{
@@ -1276,7 +1277,7 @@ async function loadShopTickets(){
         return '<div style="margin:6px 0;font-size:13px;line-height:1.6;color:' + (mine?'#3D4A46':'#0B7A46') + '">'
           + '<b>' + (mine?'أنت':'الإدارة') + ':</b> ' + esc(m.body||'') + '</div>';
       }).join('');
-      return '<div class="icard" style="margin-bottom:10px"><div class="ih"><b>' + esc(t.code||'') + ' · ' + esc(t.kind||'') + '</b>'
+      return '<div class="icard" style="margin-bottom:10px"><div class="ih"><b>' + esc(t.code||'') + ' · ' + esc(kindAr(t.kind)) + '</b>'
         + '<span class="spacer"></span><span class="chip ' + cls + '">' + st + '</span></div>'
         + '<div class="is">' + esc((t.body||'').slice(0,120)) + '</div>' + msgs + '</div>';
     }).join('') : '<div class="empty">مفيش تذاكر سابقة</div>';

@@ -1539,6 +1539,7 @@ function renderCustReqs(){
   }).join('');
 }
 /* ---------- تحويلات بانتظار التأكيد ---------- */
+function kindAr(k){k=String(k||'');if(k==='order')return 'مشكلة في طلب';if(k==='account')return 'مشكلة في الحساب';if(k==='payment')return 'مشكلة في الحساب المالي';if(k==='other')return 'استفسار آخر';return k||'استفسار';}
 function renderPendingPayments(){
   const box = document.getElementById('payList'); if(!box) return;
   const list = Object.values(S.orders || {}).filter(function(o){ return o && o.payment === 'wallet' && o.paymentStatus === 'pending'; });
@@ -1598,7 +1599,7 @@ async function loadTickets(){
     const cls = t.status === 'open' ? 'ready' : (t.status === 'replying' ? '' : 'rejected');
     return '<div class="drow" data-tk="' + esc(t.id) + '" style="cursor:pointer">'
       + '<div class="av">' + esc((t.code||'#')) + '</div>'
-      + '<div class="main"><div class="nm">' + (t.fromShop ? '<span class="chip" style="background:#EEF3FF;color:#1E6BFF;margin-inline-end:6px">من محل</span>' : '') + esc(t.shopName || t.customerName || t.phone || 'عميل') + ' · ' + esc(t.kind||'استفسار') + '</div>'
+      + '<div class="main"><div class="nm">' + (t.fromShop ? '<span class="chip" style="background:#EEF3FF;color:#1E6BFF;margin-inline-end:6px">من محل</span>' : '') + esc(t.shopName || t.customerName || t.phone || 'عميل') + ' · ' + esc(kindAr(t.kind)) + '</div>'
       + '<div class="st">' + esc((t.body||'').slice(0,80)) + '</div>'
       + '<div class="st" style="margin-top:3px;font-size:11.5px;color:#97A09B">' + (t.msgCount||0) + ' رسالة · ' + (t.phone||'') + '</div></div>'
       + '<span class="chip ' + cls + '">' + st + '</span></div>';
@@ -3238,7 +3239,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.64';
+const DASH_BUILD = '2026-12-15.65';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
