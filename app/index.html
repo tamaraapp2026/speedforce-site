@@ -2091,6 +2091,34 @@ function sendTrackPoint(pos, force){
   return rpc('driver_push_location', args).then(function(r){ TRACK_SENT++; return r; }).catch(function(){ TRACK_ERR++; return null; });
 }
 
+/* ============ live location (dashboard + customer map) ============ */
+const LIVE_MIN_MS = 15000, LIVE_IDLE_MS = 60000, LIVE_MOVE_M = 50;
+let LIVE_AT = 0, LIVE_POS = null, LIVE_ON = null;
+function liveOnline(){ return !!(S.driver && S.status === 'active'); }
+function mDist(a, b){
+  if(!a || !b) return 1e9;
+  const R = 6371000, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function pushLive(pos, force, goOffline){
+  if(!S.driver || !S.token) return Promise.resolve(null);
+  const online = goOffline ? false : liveOnline();
+  const p = pos || S.loc || null;
+  if(!online && LIVE_ON === false) return Promise.resolve(null);
+  const t = Date.now();
+  if(online && !force){
+    if((t - LIVE_AT) < LIVE_MIN_MS) return Promise.resolve(null);
+    if(p && LIVE_POS && mDist(LIVE_POS, p) < LIVE_MOVE_M && (t - LIVE_AT) < LIVE_IDLE_MS) return Promise.resolve(null);
+  }
+  LIVE_AT = t; LIVE_POS = p; LIVE_ON = online;
+  const args = {p_token:S.token, p_lat:p?+p.lat.toFixed(6):null, p_lng:p?+p.lng.toFixed(6):null, p_online:online};
+  if(p && p.acc) args.p_acc = Math.round(p.acc);
+  try{ if(window.SfdNative && SfdNative.setOnline) SfdNative.setOnline(online); }catch(e){}
+  return rpc('driver_live_location', args).catch(function(){ return null; });
+}
+
 /* ============ location ============ */
 let locWatch = null;
 function startLocation(){
@@ -2110,6 +2138,7 @@ function startLocation(){
       }
     }catch(e){}
     try{ sendTrackPoint(S.loc, false); }catch(e){}
+    try{ pushLive(S.loc, false); }catch(e){}
     try{ render(); checkGate(); }catch(e){}
   };
   const fail = (e) => {
@@ -2124,6 +2153,8 @@ function startLocation(){
     const p = S.loc ? {lat:S.loc.lat, lng:S.loc.lng, lastSeen:now(), online:true} : {lastSeen:now(), online:true};
     apiPatch('/drivers/' + S.driver.id, p).catch(()=>{});
   }, 25000);
+  // live location heartbeat: sends at most every 15s while moving, 60s while standing
+  setInterval(function(){ try{ if(liveOnline()) pushLive(null, false); }catch(e){} }, 15000);
 }
 
 /* ============ gps / internet gate ============ */
@@ -2508,6 +2539,7 @@ document.addEventListener('visibilitychange', function(){
 }
 
 function logout(){
+  try{ pushLive(null, true, true); }catch(e){}
   clearSession();
   if(S.driver) apiPatch('/drivers/' + S.driver.id, {online:false, lastSeen:now()}).catch(()=>{});
   S.driver = null; S.orders = {};
@@ -3479,6 +3511,8 @@ document.addEventListener('touchcancel', function(){ if(PTR.on){ PTR.on = false;
   });
   set(false);
 })();
+window.addEventListener('pagehide', function(){ try{ pushLive(null, true, true); }catch(e){} });
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden' && !liveOnline()) { try{ pushLive(null, true, true); }catch(e){} } });
 </script>
 </body>
 </html>
