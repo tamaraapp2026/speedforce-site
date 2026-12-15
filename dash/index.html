@@ -1199,7 +1199,7 @@ function openCancelDecide(id, approve){
 async function doCancelDecide(id, approve){
   const reason = ((document.getElementById('cdReason')||{}).value || '').trim();
   try{
-    const res = await rpc('staff_decide_cancel', {p_token:S.token, p_order:id, p_approve:approve, p_reason:(reason||null)});
+    const res = await rpc('staff_cancel_decide', {p_token:S.token, p_order:id, p_approve:approve, p_reason:(reason||null)});
     if(res && res.id) S.orders[res.id] = res;
     closeModal(); refresh();
     dtoast(approve ? 'تم إلغاء الطلب' : 'تم رفض الإلغاء — الطلب رجع لحالته');
@@ -2951,7 +2951,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.50';
+const DASH_BUILD = '2026-12-15.51';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
