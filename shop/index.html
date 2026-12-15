@@ -56,7 +56,7 @@ header .hlive.off{color:var(--bad)}
 header .hlive.off i{background:var(--bad);animation:none}
 header{height:auto!important;min-height:0!important;padding-bottom:6px}
 header .hmain{position:relative;display:flex;align-items:center;gap:10px;min-height:54px}
-header .hmain .brandMark{display:block!important;position:absolute;left:50%;transform:translateX(-50%);height:26px!important;width:auto!important;min-width:84px;max-width:44%;object-fit:contain;pointer-events:none}
+header .hmain .brandMark{display:block!important;position:absolute;left:50%;transform:translateX(-50%);height:34px!important;width:auto!important;min-width:126px;max-width:52%;object-fit:contain;pointer-events:none}
 .obar{position:static!important}
 header .hactions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
 header .wm{font-weight:700;letter-spacing:3px;font-size:17px}
@@ -433,7 +433,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.43';
+const SHOP_BUILD = '2026-12-15.44';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -556,12 +556,7 @@ function applyKind(k){
   const kind = (String(k || '').toLowerCase() === 'shop') ? 'shop' : 'restaurant';
   S.kind = kind;
   document.documentElement.setAttribute('data-kind', kind);
-  const it = document.querySelector('#tabs [data-t="items"]');
-  if(it) it.textContent = kind === 'shop' ? 'المنتجات والمخزون' : 'قائمة المطعم';
-  const pr = document.querySelector('#tabs [data-t="profile"]');
-  if(pr) pr.textContent = kind === 'shop' ? 'بيانات المحل' : 'بيانات المطعم';
-  const ttl = document.getElementById('itemTitle');
-  if(ttl && !EDIT_ITEM) ttl.textContent = kind === 'shop' ? 'منتج جديد' : 'صنف جديد';
+  /* أسماء التابات ثابتة زي ما المستخدم عارفها: الطلبات / الأصناف والأسعار / بيانات المطعم */
 }
 function applyBrand(b){
   if(!b) return;
