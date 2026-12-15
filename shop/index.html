@@ -383,7 +383,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.32';
+const SHOP_BUILD = '2026-12-15.33';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
@@ -798,6 +798,15 @@ document.addEventListener('click', function(e){
     try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(_){ window.scrollTo(0,0); }
   }
 });
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id === 'pfAreaSel'){
+    var sel = e.target;
+    var opt = sel.options[sel.selectedIndex];
+    var m = opt ? (opt.textContent || '').match(/([0-9]+(?:\.[0-9]+)?)/) : null;
+    if(sel.value && m) PF.areaFee = Number(m[1]) || 0;
+    renderPfFee({fee: (S.shop || {}).fee});
+  }
+});
 document.addEventListener('change', async function(e){
   if(!e.target || e.target.id !== 'pfLogoFile') return;
   var f = e.target.files && e.target.files[0]; if(!f) return;
@@ -828,11 +837,16 @@ function shrinkImage(file, maxW){
 function renderPfFee(p){
   var box = document.getElementById('pfFeeBox'); if(!box) return;
   var fee = Number(p.fee) || 0;
+  var selEl0 = document.getElementById('pfAreaSel');
+  var hasArea = !!(selEl0 && selEl0.value);
+  if(PF.feeLocked && !hasArea) fee = 0;
   if(PF.feeLocked){
     box.innerHTML = '<div style="display:flex;align-items:center;gap:8px;background:#FBF7EE;border:1.5px solid #E7E1D3;border-radius:11px;padding:11px 13px">'
       + '<span style="font-size:12px;font-weight:800;color:#3D4A46">رسوم التوصيل</span>'
       + '<b style="font-size:15px">' + money(fee) + ' ج.م</b>'
-      + '<span style="font-size:11px;color:#6C7772;margin-inline-start:auto">محددة من الإدارة حسب المنطقة — مش قابلة للتعديل</span></div>';
+      + '<span style="font-size:11px;color:#6C7772;margin-inline-start:auto">'
+      + (hasArea ? 'محددة من الإدارة حسب المنطقة — مش قابلة للتعديل' : 'مفيش منطقة مختارة — التوصيل ٠ ج.م')
+      + '</span></div>';
   } else {
     box.innerHTML = '<label style="display:block;margin:11px 0 5px;font-size:12px;font-weight:700;color:#3D4A46">رسوم التوصيل (ج.م)</label>'
       + '<input id="pfFeeInput" inputmode="decimal" dir="ltr" value="' + fee + '" style="display:block;width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #E7E1D3;border-radius:11px;font-size:13px;background:#fff;font-family:inherit">';
