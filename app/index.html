@@ -115,6 +115,9 @@ main{flex:1;padding:14px 14px calc(112px + var(--safe))}
 .money3 b{color:#0B0B0B;font-weight:700}
 .money3 .tot{border-top:1px dashed var(--line);margin-top:3px;padding-top:6px;font-size:13.5px;color:#0B0B0B;font-weight:700}
 .money3 .tip{color:var(--brand);font-weight:700}
+.znotice{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,205,10,.14);border:1.5px solid var(--brand);display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.znotice b{color:var(--brand);font-size:13px}
+.znotice .znat{color:var(--muted);font-size:11px}
 .shtabrow{display:flex;justify-content:flex-start;margin:0 0 8px}
 .shtab{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .shtab:active{background:rgba(255,205,10,.14)}
@@ -730,6 +733,7 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#FFCD0A}
         </div>
         <button class="rdref" id="rdRef" type="button">تحديث</button>
       </div>
+      <div id="rdNotice" class="hide"></div>
       <div class="rdwrap">
         <div id="rdMap"></div>
         <canvas id="rdCanvas"></canvas>
@@ -2385,11 +2389,54 @@ function outsideZone(){
   }
   return has;
 }
+function zoneSig(z){
+  if(!z) return 'none';
+  if(z.version != null) return 'v:' + z.version;
+  if(z.updatedAt != null) return 'u:' + z.updatedAt;
+  if(z.sig != null) return 's:' + z.sig;
+  const areas = (z.areas || []).map(function(a){ return (a.id || '') + ':' + (a.name || ''); }).sort().join(',');
+  return [z.lat, z.lng, z.radius, areas].join('|');
+}
+function zoneLabel(z){
+  if(!z) return 'مفيش نطاق';
+  const areas = (z.areas || []).map(function(a){ return a.name; }).filter(Boolean);
+  if(areas.length) return areas.join('، ');
+  if(z.name) return z.name;
+  if(z.lat) return 'دايرة ' + (Math.round((+z.radius || 0) / 100) / 10) + ' كم';
+  return 'غير محدد';
+}
+function zoneChanged(from, to){
+  S.zoneNotice = {from: from, to: to, at: Date.now()};
+  try{ beep('order'); }catch(e){}
+  try{ if(window.SfdNative && SfdNative.notifyZone) SfdNative.notifyZone(from, to); }catch(e){}
+  renderZoneNotice();
+  try{ if(S.view === 'radar') renderRadar(); }catch(e){}
+}
+function renderZoneNotice(){
+  const el = document.getElementById('rdNotice'); if(!el) return;
+  const n = S.zoneNotice;
+  if(!n){ el.className = 'hide'; el.innerHTML = ''; return; }
+  const mins = Math.round((Date.now() - n.at) / 60000);
+  if(mins > 30){ el.className = 'hide'; el.innerHTML = ''; return; }
+  el.className = 'znotice';
+  el.innerHTML = '<b>نطاق منطقة العمل اتغيّر</b>'
+    + '<span>من: ' + esc(n.from) + ' — لك: ' + esc(n.to) + '</span>'
+    + '<span class="znat">' + (mins < 1 ? 'دلوقتي' : ('قبل ' + arNum(mins) + ' دقيقة')) + '</span>';
+}
+
 async function loadConfig(){
   if(!S.driver) return;
   try{
     const c = await apiGet('/config') || {};
+    const prevZone = S.zone;
+    const prevSig = S.zoneSig;
     S.zone = c.zone || null;
+    const newSig = zoneSig(S.zone);
+    if(prevSig == null){ S.zoneSig = newSig; }
+    else if(newSig !== prevSig){
+      S.zoneSig = newSig;
+      zoneChanged(zoneLabel(prevZone), zoneLabel(S.zone));
+    }
     S.support = c.support || {};
     S.status = (c.driver && c.driver.status) || 'active';
     S.shifts = c.shifts || [];
@@ -3442,6 +3489,7 @@ function rdStats(){
   el.innerHTML = h;
 }
 function renderRadar(){
+  try{ renderZoneNotice(); }catch(e){}
   var nav = document.getElementById('radarNav'); if(!nav) return;
   var ok = rdAllowed();
   nav.classList.toggle('hide', !ok);
