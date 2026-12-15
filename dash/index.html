@@ -1014,7 +1014,11 @@ async function patch(p, v){
 }
 async function del(p){
   const id = p.split('/')[2];
-  if(p.indexOf('/orders/') === 0) return await rpc('admin_delete_order', {p_token: S.token, p_order: id});
+  if(p.indexOf('/orders/') === 0){
+    const q = p.split('?')[1] || '';
+    const reason = new URLSearchParams(q).get('reason') || null;
+    return await rpc('admin_delete_order', {p_token: S.token, p_order: id, p_reason: reason});
+  }
   if(p.indexOf('/drivers/') === 0) return await rpc('admin_delete_driver', {p_token: S.token, p_driver: id});
   if(p.indexOf('/staff/') === 0) return await rpc('admin_delete_user', {p_token: S.token, p_id: id});
   return null;
@@ -2107,7 +2111,12 @@ document.addEventListener('click', async (e) => {
   const cdc = e.target.closest('[data-canceldecide]'); if(cdc){ const parts=String(cdc.dataset.canceldecide).split('|'); doCancelDecide(parts[0], parts[1]==='1'); return; }
   if(rd){ const o = S.orders[rd.dataset.ready]||{}; await patch('/orders/'+rd.dataset.ready, {ready: !o.ready, readyAt: !o.ready?now():null}); refresh(); return; }
   const dd = e.target.closest('[data-del]');
-  if(dd){ if(!isAdmin()){ alert('حذف الطلبات من صلاحيات الأدمن فقط'); return; } if(confirm('هل تريد حذف الطلب؟')){ await del('/orders/'+dd.dataset.del); refresh(); } return; }
+  if(dd){ if(!isAdmin()){ alert('حذف الطلبات من صلاحيات الأدمن فقط'); return; }
+    if(!confirm('هل تريد حذف الطلب نهائيًا؟ الحذف بيتسجل باسمك في سجل العمليات ومينفعش يترجع.')) return;
+    const why = prompt('سبب الحذف (اختياري — بيتسجل في السجل):', '');
+    if(why === null) return;
+    await del('/orders/'+dd.dataset.del + (why.trim() ? '?reason=' + encodeURIComponent(why.trim()) : ''));
+    refresh(); return; }
 });
 
 document.addEventListener('change', async (e) => {
@@ -3078,7 +3087,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.58';
+const DASH_BUILD = '2026-12-15.59';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
