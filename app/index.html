@@ -197,10 +197,15 @@ html[data-theme="dark"] .btn.wa{background:transparent;color:#39D98A;border-colo
 .banner.ok{background:#ECFDF5;color:#065F46;border-color:#C6F0DC}
 .keep{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13.5px;font-weight:600;color:#334155}
 .keep input{width:19px;height:19px;accent-color:#0E7A3D;margin:0}
-.spin{width:22px;height:22px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+:root{--boltmask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'><path d='M66 0 L2 88 L38 88 L28 140 L98 50 L60 50 Z' fill='%23000'/></svg>")}
+@keyframes boltpulse{0%,100%{opacity:.45;transform:scale(.86)}50%{opacity:1;transform:scale(1.08)}}
+.boltshape{display:inline-block;background:currentColor;-webkit-mask:var(--boltmask) center/contain no-repeat;mask:var(--boltmask) center/contain no-repeat;animation:boltpulse .7s ease-in-out infinite}
+.spin{width:24px;height:24px;border:0;border-radius:0;background:currentColor;-webkit-mask:var(--boltmask) center/contain no-repeat;mask:var(--boltmask) center/contain no-repeat;animation:boltpulse .7s ease-in-out infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* ---------- gate ---------- */
+#list{transition:opacity .16s ease,transform .16s ease}
+#list.swap{opacity:.35;transform:translateY(4px)}
 #gate{position:fixed;inset:0;background:var(--card);z-index:90;display:none;align-items:center;justify-content:center;padding:26px}
 #gate.on{display:flex}
 .gatebox{width:100%;max-width:340px;text-align:center}
@@ -225,6 +230,7 @@ html[data-theme="dark"] .sw{background:#2A2A2A}
 #updBar button{margin-inline-start:auto;background:#fff;color:#0B0B0B;border-radius:10px;padding:7px 14px;font-weight:800;font-size:12.5px;border:0}
 #dlSheet{position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:22px}
 #dlSheet .dlc{background:var(--card);color:var(--ink);border-radius:18px;padding:20px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#dlSheet .dlc::before{content:'';display:block;width:28px;height:28px;margin:0 auto 10px;background:#E81E18;-webkit-mask:var(--boltmask) center/contain no-repeat;mask:var(--boltmask) center/contain no-repeat;animation:boltpulse .7s ease-in-out infinite}
 #dlSheet .dlt{font-size:16px;font-weight:800;margin-bottom:12px}
 #dlSheet .dlbar{height:10px;border-radius:99px;background:#E5E7EB;overflow:hidden;margin:6px 0 10px}
 #dlSheet .dlbar i{display:block;height:100%;width:0%;background:var(--brand);border-radius:99px;transition:width .2s linear}
@@ -531,13 +537,13 @@ html[data-theme="dark"] .of{color:#FFCD0A}
 }
 
 /* ---------- السحب لأسفل للتحديث ---------- */
-#ptr{position:fixed;top:10px;left:50%;z-index:200;display:flex;align-items:center;justify-content:center;
+#ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;z-index:200;display:flex;align-items:center;justify-content:center;
  opacity:0;pointer-events:none;transform:translateX(-50%) translateY(-8px);transition:opacity .16s ease,transform .16s ease}
-#ptr .ptrc{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:1px solid var(--line);
+#ptr .ptrc{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);
  box-shadow:0 6px 20px rgba(0,0,0,.20);border-radius:99px;padding:8px 14px;font-size:12px;font-weight:800;white-space:nowrap}
-#ptr .ptrs{width:15px;height:15px;border-radius:50%;border:2px solid #D8D8D8;border-top-color:var(--brand);display:inline-block}
-#ptr.busy .ptrs{animation:ptrspin .7s linear infinite}
-#ptr.ready .ptrs{border-top-color:var(--ok)}
+#ptr .ptrs{width:16px;height:16px;border:0;border-radius:0;background:currentColor;-webkit-mask:var(--boltmask) center/contain no-repeat;mask:var(--boltmask) center/contain no-repeat;display:inline-block;opacity:.55}
+#ptr.busy .ptrs{opacity:1;animation:boltpulse .7s ease-in-out infinite}
+#ptr.ready .ptrs{opacity:1}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 
 /* ---------- الرادار ---------- */
@@ -803,7 +809,7 @@ html[data-theme="dark"] #view-radar .rdchip b{color:#FFCD0A}
         <div class="an" id="autoNote">الوضع اليدوي: مفيش أي طلب بيتقبل لوحده. لو شغّلت التلقائي، أي طلب يتسند عليك بيتقبل تلقائيًا حتى لو التطبيق مقفول.</div>
       </div>
       <div class="sect" id="myDataTitle">بياناتي</div>
-      <div id="myData"><div class="note" style="margin:0 2px 10px">جارٍ التحميل…</div></div>
+      <div id="myData"><div class="note" style="margin:0 2px 10px"><i class="boltshape" style="width:14px;height:14px;vertical-align:-2px;margin-inline-end:6px"></i>جارٍ التحميل…</div></div>
       <div class="note" style="margin:0 2px 14px" id="myDataNote">لتعديل أي بيانات كلّم الإدارة.</div>
       <div class="rows">
         <div class="row"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></div>
@@ -1645,9 +1651,12 @@ function listFor(tab){
 async function loadOrders(){
   if(!S.driver) return;
   try{
-    S.orders = await apiGet('/orders') || {};
-    notifyOrders();
-    render();
+    const raw = await apiGet('/orders') || {};
+    const sig = JSON.stringify(raw);
+    const changed = (sig !== S._ordSig);
+    S.orders = raw; S._ordSig = sig;
+    if(changed) notifyOrders();
+    if(changed || S._needRender){ S._needRender = false; render(); }
   }catch(e){ if(!sessionDead(e)){ /* offline: keep last */ } }
 }
 
@@ -1894,16 +1903,36 @@ function stepsHTML(st){
   }
   return out + '</div>';
 }
-function render(){
-  if(!S.driver) return;
-  const tabOrders = listFor(S.tab);
-  $('#tabs').innerHTML = TABS.map(t => {
-    const n = listFor(t.k).length;
-    return '<button class="tab '+(S.tab===t.k?'on':'')+'" data-tab="'+t.k+'">'+t.t+'<span class="n">'+arNum(n)+'</span></button>';
-  }).join('');
-  try{ renderShiftPanel(); renderBreakBox(); }catch(e){}
-
-  $('#list').innerHTML = tabOrders.length ? tabOrders.map(o => `
+/* ===== رسم التابات والقائمة: بيتعاد بس لما البيانات تتغيّر، فالتبديل بين التابات فوري ===== */
+let TABS_SIG = '';
+const LIST_CACHE = {};   /* tab -> {sig, html} */
+function tabFx(){
+  const l = document.getElementById('list'); if(!l) return;
+  l.classList.add('swap');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ l.classList.remove('swap'); }); });
+}
+function renderLists(){
+  const counts = TABS.map(function(t){ return listFor(t.k).length; }).join(',');
+  const tsig = counts + '|' + S.tab;
+  if(tsig !== TABS_SIG){
+    TABS_SIG = tsig;
+    $('#tabs').innerHTML = TABS.map(function(t){
+      const n = listFor(t.k).length;
+      return '<button class="tab '+(S.tab===t.k?'on':'')+'" data-tab="'+t.k+'">'+t.t+'<span class="n">'+arNum(n)+'</span></button>';
+    }).join('');
+  }
+  applyList(S.tab);
+  schedulePrefetch();
+}
+function listSig(tab){
+  const arr = listFor(tab);
+  return (S.photoReq?1:0) + '|' + arr.map(function(o){
+    return o.id+':'+o.status+':'+(o.tip||0)+':'+(o.amount||0)+':'+(o.fee||0)+':'+(o.hasPhoto?1:0)+':'+(o.driverId||'')+':'+(o.prep||'')+':'+(o.dist||0);
+  }).join(',');
+}
+function listHtml(tab){
+  const tabOrders = listFor(tab);
+  return tabOrders.length ? tabOrders.map(o => `
     <div class="card" data-open="${o.id}">
       <div class="top"><span class="code">#${esc(o.code||'')}</span>${itemList(o).length?`<span class="chip" style="margin-inline-start:auto;margin-inline-end:6px">${arNum(itemList(o).length)} أصناف</span>`:''}<span class="chip ${o.status}">${STATUS[o.status]||o.status}</span></div>
       ${o.pickup?`<div class="addr pick">من: ${esc(o.pickup)}</div>`:''}
@@ -1922,6 +1951,40 @@ function render(){
     `<div class="empty">
       <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
       <div>لا توجد طلبات هنا الآن</div></div>`;
+}
+function applyList(tab){
+  const box = document.getElementById('list');
+  if(!box) return;
+  const sig = listSig(tab);
+  const c = LIST_CACHE[tab];
+  if(c && c.sig === sig) return;
+  const html = listHtml(tab);
+  LIST_CACHE[tab] = {sig: sig, html: html};
+  box.innerHTML = html;
+}
+let _prefetching = false;
+function schedulePrefetch(){
+  if(_prefetching) return;
+  _prefetching = true;
+  const run = function(){
+    try{
+      TABS.forEach(function(t){
+        if(t.k === S.tab) return;
+        const sig = listSig(t.k);
+        const c = LIST_CACHE[t.k];
+        if(!c || c.sig !== sig){ LIST_CACHE[t.k] = {sig: sig, html: listHtml(t.k)}; }
+      });
+    }catch(e){}
+    _prefetching = false;
+  };
+  try{ (window.requestIdleCallback || function(f){ setTimeout(f, 120); })(run, {timeout: 800}); }
+  catch(e){ setTimeout(run, 120); }
+}
+
+function render(){
+  if(!S.driver) return;
+  renderLists();
+  try{ renderShiftPanel(); renderBreakBox(); }catch(e){}
 
   // summary + wallet
   const today = todayKey();
@@ -2248,7 +2311,7 @@ function startLocation(){
     }catch(e){}
     try{ sendTrackPoint(S.loc, false); }catch(e){}
     try{ pushLive(S.loc, false); }catch(e){}
-    try{ render(); checkGate(); }catch(e){}
+    try{ renderLocBits(); }catch(e){}
   };
   const fail = (e) => {
     S.locState = (e && e.code === 1) ? 'denied' : 'unknown';
@@ -2324,6 +2387,26 @@ function renderBgCard(){
     try{ location.href = 'sfd://settings/locperm'; }catch(e){}
   });
 })();
+/* تحديث خفيف: كل اللي بيتغيّر مع حركة المندوب بس، من غير إعادة بناء القوائم */
+function renderLocBits(){
+  try{ renderRadar(); }catch(e){}
+  const az = document.getElementById('accZone');
+  if(az && S.zone){
+    if(!S.zone.lat && !(S.zone.areas||[]).length) az.textContent = 'غير محدد من الإدارة';
+    else if(!S.loc) az.textContent = 'جارٍ تحديد موقعك...';
+    else if(outsideZone()) az.textContent = 'أنت خارج النطاق';
+    else az.textContent = 'أنت داخل النطاق';
+  }
+  const al = document.getElementById('accLoc');
+  if(al && S.locState === 'ok') al.textContent = (bgPerm() === 2) ? 'يعمل — يُرسل دايماً (حتى والشاشة مقفولة)' : 'يعمل — أثناء الاستخدام بس';
+  const zb = document.getElementById('zoneBanner');
+  if(zb){
+    if(S.status === 'suspended'){ zb.className='banner bad'; zb.textContent='حسابك معلق — لا يمكنك استلام طلبات جديدة. كلّم الإدارة.'; }
+    else if(outsideZone()){ zb.className='banner bad'; zb.textContent='أنت خارج نطاق العمل. اقترب من منطقة العمل لاستلام الطلبات.'; }
+    else if(zb.className !== 'banner hide'){ zb.className='banner hide'; }
+  }
+  checkGate();
+}
 function checkGate(){
   if(!S.driver) return;
   const offline = navigator.onLine === false;
@@ -2334,17 +2417,18 @@ function checkGate(){
   reportAlert('gps', !gs.ok && gs.problem);
   if(offline || !gs.ok){
     g.classList.add('on');
-    document.getElementById('gateTitle').textContent = offline ? 'الإنترنت مقفول'
+    const _gt = (offline ? 'الإنترنت مقفول'
       : gs.why === 'denied' ? 'إذن الموقع مقفول'
       : gs.why === 'off' ? 'الـ GPS مقفول'
-      : 'بنحدد موقعك…';
-    document.getElementById('gateDesc').textContent = offline
-      ? 'شغّل الإنترنت (واي فاي أو بيانات) لعرض الطلبات وإرسال موقعك.'
-      : gs.why === 'denied'
-      ? 'اسمح للتطبيق بالوصول للموقع (أثناء استخدام التطبيق) من إعدادات الموقع.'
-      : gs.why === 'off'
-      ? 'شغّل الـ GPS من شريط الإعدادات السريع في الموبايل، وبعدها ارجع للتطبيق.'
-      : 'استنى لحظة — بنجيب موقعك من الـ GPS.';
+      : 'بنحدد موقعك…');
+    const _gd = (offline ? 'شغّل الإنترنت (واي فاي أو بيانات) لعرض الطلبات وإرسال موقعك.'
+      : gs.why === 'denied' ? 'اسمح للتطبيق بالوصول للموقع (أثناء استخدام التطبيق) من إعدادات الموقع.'
+      : gs.why === 'off' ? 'شغّل الـ GPS من شريط الإعدادات السريع في الموبايل، وبعدها ارجع للتطبيق.'
+      : 'استنى لحظة — بنجيب موقعك من الـ GPS.');
+    const _gtEl = document.getElementById('gateTitle');
+    if(_gtEl && _gtEl.textContent !== _gt) _gtEl.textContent = _gt;
+    const _gdEl = document.getElementById('gateDesc');
+    if(_gdEl && _gdEl.textContent !== _gd) _gdEl.textContent = _gd;
     document.getElementById('gateLoc').classList.toggle('hide', offline);
     document.getElementById('gateNet').classList.toggle('hide', !offline);
   } else {
@@ -2573,7 +2657,9 @@ async function loadConfig(){
     notifyShift();
     renderSupportCall();
     try{ syncZoneState(); }catch(e){}
-    render();
+    const csig = JSON.stringify([S.zone, S.status, S.shifts, S.shift, S.balance, S.photoReq, S.annUnread]);
+    if(csig !== S._cfgSig){ S._cfgSig = csig; render(); }
+    else { try{ renderShiftBar(); }catch(e){} }
   }catch(e){ sessionDead(e); }
 }
 function renderSupportCall(){
@@ -2854,7 +2940,7 @@ document.addEventListener('click', (e) => {
   }
   const so = e.target.closest('[data-shiftopen]'); if(so){ openShift(); return; }
   if(e.target.closest('#shiftBack')){ closeShift(); return; }
-  const t = e.target.closest('[data-tab]'); if(t){ S.tab = t.dataset.tab; render(); return; }
+  const t = e.target.closest('[data-tab]'); if(t){ S.tab = t.dataset.tab; renderLists(); tabFx(); return; }
   const c = e.target.closest('[data-open]'); if(c){ openDetail(c.dataset.open); return; }
   const a = e.target.closest('[data-act]'); if(a){ act(a.dataset.act); return; }
   const rdr = e.target.closest('#rdRef'); if(rdr){ refreshView(); return; }
