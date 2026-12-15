@@ -52,8 +52,9 @@ header .hlive{font-size:11.5px;font-weight:700;color:var(--ok);display:flex;alig
 header .hlive i{width:7px;height:7px;background:var(--ok);border-radius:50%;display:block;animation:pulse 2s infinite}
 header .hlive.off{color:var(--bad)}
 header .hlive.off i{background:var(--bad);animation:none}
-header .hmain{position:relative;display:flex;align-items:center;gap:10px;min-height:58px}
-header .hmain .brandMark{display:block!important;position:absolute;left:50%;transform:translateX(-50%);height:30px!important;width:auto!important;min-width:96px;max-width:46%;object-fit:contain;pointer-events:none}
+header{height:auto!important;min-height:0!important;padding-bottom:6px}
+header .hmain{position:relative;display:flex;align-items:center;gap:10px;min-height:54px}
+header .hmain .brandMark{display:block!important;position:absolute;left:50%;transform:translateX(-50%);height:26px!important;width:auto!important;min-width:84px;max-width:44%;object-fit:contain;pointer-events:none}
 .obar{position:static!important}
 header .hactions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
 header .wm{font-weight:700;letter-spacing:3px;font-size:17px}
@@ -430,7 +431,7 @@ async function rpc(fn, args){
 }
 
 /* ---------- تخزين الجلسة ---------- */
-const SHOP_BUILD = '2026-12-15.41';
+const SHOP_BUILD = '2026-12-15.42';
 const K_USER = 'sfd_shop_user', K_TOKEN = 'sfd_shop_token';
 function keepOn(){ const el = document.getElementById('keep'); return el ? !!el.checked : (localStorage.getItem('sfd_shop_keep') !== '0'); }
 function store(k, v){
