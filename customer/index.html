@@ -1013,6 +1013,7 @@ nav.tabs .carttab.on .ind{opacity:1}
     <div class="pf">
       <div class="tot"><span>قيمة الطلب</span><span id="ckSub">0 ج.م</span></div>
       <div class="tot"><span>التوصيل</span><span id="ckFee">0 ج.م</span></div>
+      <div class="tot" id="ckTipRow" style="display:none"><span>إكرامية المندوب</span><span id="ckTip">0 ج.م</span></div>
       <div class="tot big"><span>الإجمالي</span><span id="ckTotal">0 ج.م</span></div>
       <button class="btn" id="ckGo" style="width:100%;margin-top:10px">إرسال الطلب للمحل</button>
     </div>
@@ -1114,6 +1115,7 @@ const ERR_MSG = {
   NEEDNAME:'اكتب اسمك الأول.', NOLOGIN:'سجّل دخولك الأول.',
   BADORDER:'العنوان مطلوب عشان نوصلك.', SHOPOFF:'المحل مقفول دلوقتي — جرّب محل تاني.',
   ITEMGONE:'فيه صنف خلص من المحل — حدّث القائمة.', MINORDER:'الحد الأدنى للطلب من المحل ده أكبر.',
+  AUTH:'الجلسة خلصت — سجّل دخول تاني وأعد الطلب.',
   BADTRANSITION:'مش ممكن تلغي الطلب بعد ما المندوب استلمه.', NEEDREF:'اكتب رقم عملية التحويل.', BADWALLET:'المحفظة دي مش مفعّلة — اختار طريقة تانية.', PAYNOTREADY:'طريقة الدفع دي لسه مش مفعّلة — اختار كاش عند الاستلام.', NOTFOUND:'الطلب مش موجود.'
 };
 function errText(e){
@@ -2242,9 +2244,14 @@ async function placeOrder(){
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنبعت للمحل…';
   try{
     const items = t.lines.map(function(l){ return {id:l.id, qty:l.qty}; });
+    const isWallet = (S.pay === 'wallet');
     const o = await rpc('customer_place_order', {p:{
-      phone: ph, name: nm, shopId: S.cart.shopId, address: addr, notes: notes, items: items,
-      lat: (S.geo && S.geo.lat) || null, lng: (S.geo && S.geo.lng) || null
+      token: S.token, phone: ph, name: nm, shopId: S.cart.shopId, address: addr, notes: notes, items: items,
+      lat: (S.geo && S.geo.lat) || null, lng: (S.geo && S.geo.lng) || null,
+      tip: Math.max(0, Number(S.tip) || 0),
+      payment: isWallet ? 'wallet' : 'cash',
+      walletId: isWallet ? (S.payId || null) : null,
+      payRef: isWallet ? (($('#payRef').value || '').trim() || null) : null
     }});
     if(S.me){ S.me.name = nm; saveSess(); }
     S.cart = null; saveCart();
@@ -2327,6 +2334,8 @@ function updateCheckTotals(){
   const tip = S.tip || 0;
   $('#ckSub').textContent = money(t.sub);
   $('#ckFee').textContent = money(t.fee);
+  var tipRow = $('#ckTipRow'), tipEl = $('#ckTip');
+  if(tipRow && tipEl){ tipRow.style.display = tip > 0 ? '' : 'none'; tipEl.textContent = money(tip); }
   $('#ckTotal').textContent = money(t.sub + t.fee + tip);
 }
 $('#tipChips').addEventListener('click', function(e){
