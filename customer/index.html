@@ -9,6 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Speed Force">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Speed Force">
 <link rel="apple-touch-icon" href="../apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <title>Speed Force · مفيش أسرع منه</title>
@@ -913,6 +917,7 @@ nav.tabs .carttab.on .ind{opacity:1}
         <div class="line"><div class="nm">عدد طلباتي</div><div class="val" id="acOrders">0</div></div>
         <div class="line"><div class="nm">الدفع</div><div class="val">عند الاستلام</div></div>
       </div>
+      <button class="btn ghost" id="pushBtn" style="width:100%;margin-bottom:10px">تفعيل الإشعارات</button>
       <button class="btn ghost" id="supBtn" style="width:100%;margin-bottom:10px">الدعم والمساعدة</button>
       <button class="btn ghost" id="bioBtn" style="width:100%;margin-bottom:10px">تفعيل الدخول بالبصمة</button>
       <button class="btn ghost" id="btnOut" style="width:100%">تسجيل الخروج</button>
@@ -3197,6 +3202,70 @@ async function sendTicket(){
 (function(){
   var sb = $('#supBtn'); if(sb) sb.addEventListener('click', function(){ openSupport(null); });
   var cs = $('#ckSupport'); if(cs) cs.addEventListener('click', function(){ openSupport(null); });
+})();
+
+/* ================= PWA + إشعارات ================= */
+function b64ToU8(b64){
+  const pad = '='.repeat((4 - b64.length % 4) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(raw.length);
+  for(let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function isStandalone(){
+  try{ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }catch(e){ return false; }
+}
+function isIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+async function registerSW(){
+  if(!('serviceWorker' in navigator)) return null;
+  try{ return await navigator.serviceWorker.register('sw.js', {scope:'./'}); }
+  catch(e){ return null; }
+}
+async function pushState(){
+  const btn = $('#pushBtn'); if(!btn) return;
+  const cfg = await rpc('customer_push_config', {}).catch(function(){ return null; });
+  if(!cfg || !cfg.vapid){ btn.textContent = 'الإشعارات هتتفعّل قريب'; btn.disabled = true; return; }
+  const perm = (typeof Notification !== 'undefined') ? Notification.permission : 'denied';
+  if(perm === 'granted' && navigator.serviceWorker){
+    const reg = await navigator.serviceWorker.ready.catch(function(){ return null; });
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription().catch(function(){ return null; }) : null;
+    if(sub){ btn.textContent = 'الإشعارات مفعّلة ✓'; btn.disabled = true; return; }
+  }
+  btn.textContent = 'تفعيل الإشعارات';
+  btn.disabled = false;
+}
+async function enablePush(){
+  const btn = $('#pushBtn');
+  if(!('serviceWorker' in navigator) || typeof Notification === 'undefined'){
+    toast(TXT('الإشعارات مش مدعومة هنا — افتح التطبيق من الشاشة الرئيسية.','Notifications are not supported here.'));
+    return;
+  }
+  if(isIOS() && !isStandalone()){
+    alert(TXT('عشان الإشعارات تشتغل على الآيفون: اضغط زرار المشاركة في Safari ← «إضافة إلى الشاشة الرئيسية»، وبعدين افتح التطبيق من الأيقونة وفعّل الإشعارات.','To get notifications on iPhone: Share in Safari → Add to Home Screen, then open the app from the icon and enable notifications.'));
+    return;
+  }
+  const cfg = await rpc('customer_push_config', {}).catch(function(){ return null; });
+  if(!cfg || !cfg.vapid){ toast(TXT('الإشعارات لسه مش متفعّلة من الإدارة.','Notifications are not enabled yet.')); return; }
+  const perm = await Notification.requestPermission();
+  if(perm !== 'granted'){ toast(TXT('لازم توافق على الإشعارات من إعدادات المتصفح.','You need to allow notifications.')); return; }
+  if(btn){ btn.disabled = true; btn.textContent = 'بنفعّل…'; }
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey: b64ToU8(cfg.vapid)});
+    await rpc('customer_push_subscribe', {p_token: S.token, p_sub: sub.toJSON()});
+    toast(TXT('الإشعارات اتفعّلت ✓','Notifications enabled'));
+    if(btn) btn.textContent = 'الإشعارات مفعّلة ✓';
+  }catch(e){
+    if(btn){ btn.disabled = false; btn.textContent = 'تفعيل الإشعارات'; }
+    toast(errText(e));
+  }
+}
+(function(){
+  registerSW().then(function(){ pushState(); });
+  const pb = $('#pushBtn'); if(pb) pb.addEventListener('click', enablePush);
 })();
 </script>
 </body>
