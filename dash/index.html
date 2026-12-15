@@ -1150,6 +1150,7 @@ document.addEventListener('click', function(e){
   if(e.target.id === 'stPoolSave'){ savePoolSetting(); return; }
   if(e.target.id === 'stShopFlowSave'){ saveShopFlowSetting(); return; }
   if(e.target.id === 'stShopFeeSave'){ saveShopFeeSetting(); return; }
+  if(e.target.id === 'alertX'){ dismissAlerts(S.shownAlerts || []); const ab = document.getElementById('alertBar'); if(ab) ab.classList.add('hide'); return; }
   if(e.target.id === 'lgRun'){ loadAudit(); return; }
   if(e.target.id === 'csvBtn'){ csvAudit(); return; }
   if(e.target.id === 'chatSend'){ sendChat(); return; }
@@ -1723,17 +1724,37 @@ function renderStaffTable(){
     }).join('') + '</tbody></table>'
     : '<div class="empty">لا توجد حسابات موظفين</div>';
 }
+function dismissedAlerts(){
+  try{ return new Set(JSON.parse(localStorage.getItem('sfd_dismissed_alerts') || '[]')); }catch(e){ return new Set(); }
+}
+function dismissAlerts(ids){
+  try{
+    const s = dismissedAlerts();
+    (ids||[]).forEach(function(i){ s.add(String(i)); });
+    const arr = Array.from(s).slice(-400);
+    localStorage.setItem('sfd_dismissed_alerts', JSON.stringify(arr));
+  }catch(e){}
+}
 function renderAlerts(){
   const bar = document.getElementById('alertBar'); if(!bar) return;
   const parts = [];
   lateDrivers().forEach(function(d){
     parts.push('<b style="color:#E81E18">' + esc(d.name) + ' متأخر ' + durTxt(+d.shift.lateMin || 0) + '</b> — معاد البداية ' + tOf(d.shift.startAt));
   });
-  (S.alerts||[]).filter(function(a){ return a.driverName !== 'مندوب محذوف'; }).forEach(function(a){ parts.push(esc((a.kind==='net'?'انقطاع نت':'GPS مقفول') + ': ' + a.driverName)); });
+  const ds = dismissedAlerts();
+  S.shownAlerts = [];
+  (S.alerts||[]).filter(function(a){ return a.driverName !== 'مندوب محذوف' && !ds.has(String(a.id)); }).forEach(function(a){
+    S.shownAlerts.push(String(a.id));
+    const age = a.createdAt ? Math.max(0, Math.round((Date.now() - a.createdAt)/60000)) : null;
+    parts.push(esc((a.kind==='net'?'انقطاع نت':'GPS مقفول') + ': ' + a.driverName + (age!=null ? ' — من ' + age + ' دقيقة' : '')));
+  });
   const n = parts.length;
   if(n){
     bar.className = 'alertbar';
-    bar.innerHTML = '<b>تنبيهات (' + n + ')</b><span class="alist">' + parts.slice(0,6).join(' · ') + '</span>';
+    bar.innerHTML = '<b>تنبيهات (' + n + ')</b><span class="alist">' + parts.slice(0,6).join(' · ') + '</span>'
+      + '<button id="alertX" title="إخفاء" style="margin-inline-start:auto;border:0;background:transparent;font-size:20px;line-height:1;font-weight:800;color:#8A5A00;padding:0 6px;cursor:pointer">×</button>';
+    if(S._alertTimer) clearTimeout(S._alertTimer);
+    S._alertTimer = setTimeout(function(){ dismissAlerts(S.shownAlerts || []); const b2=document.getElementById('alertBar'); if(b2) b2.classList.add('hide'); }, 20000);
   } else bar.className = 'alertbar hide';
   const unread = (S.threads||[]).reduce((s,t)=>s+(t.unread||0),0);
   const b = document.getElementById('bSupport');
@@ -3057,7 +3078,7 @@ try{
 
 /* ===== ساعة القاهرة + تحديث اللوحة ===== */
 const TZ_CAIRO = 'Africa/Cairo';
-const DASH_BUILD = '2026-12-15.57';
+const DASH_BUILD = '2026-12-15.58';
 const VER_URL = 'https://tamaraapp2026.github.io/speedforce-site/version.json';
 function cairoNow(){
   const now = new Date(), en = (lang() === 'en'), loc = en ? 'en-GB' : 'ar-EG';
