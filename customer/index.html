@@ -1018,6 +1018,7 @@ nav.tabs .carttab.on .ind{opacity:1}
       </div>
       <label style="display:block;font-size:12.5px;font-weight:800;margin:16px 2px 8px;color:#3B3A36">المنطقة</label>
       <div id="areaChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      <div id="ckAreaHint" style="display:none;margin-top:8px;font-size:12.5px;font-weight:800;color:#B42318;line-height:1.7"></div>
       <label style="display:block;font-size:12.5px;font-weight:800;margin:16px 2px 8px;color:#3B3A36">إكرامية للمندوب (اختياري)</label>
       <div style="display:flex;gap:8px;align-items:center">
         <div id="tipChips" style="display:flex;gap:6px;flex:none">
@@ -1086,7 +1087,7 @@ nav.tabs .carttab.on .ind{opacity:1}
 <script>
 const SB_URL = 'https://zstdrnxubdkxgcsufltp.supabase.co';
 const SB_KEY = 'sb_publishable_UiYOWL0tfua8hckIQqOF0A_RFoDVkf6';
-const BUILD = '2026-12-15.02';
+const BUILD = '2026-12-17.03';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2336,6 +2337,14 @@ async function placeOrder(){
   if(nm.length < 2){ err.textContent = 'اكتب اسمك.'; return; }
   if(!/^01\d{9}$/.test(ph)){ err.textContent = 'رقم الموبايل لازم 11 رقم يبدأ بـ 01.'; return; }
   if(addr.length < 8){ err.textContent = 'اكتب العنوان بالتفصيل — الشارع ورقم العمارة والدور.'; return; }
+  if(!(S.areas || []).length){ err.textContent = TXT('التوصيل مش متاح دلوقتي — مفيش مناطق متاحة. جرّب تاني بعد شوية.','Delivery is unavailable right now — no areas are open. Please try again later.'); return; }
+  const areaOk = !!S.areaName && (S.areas || []).some(function(a){ return a.name === S.areaName; });
+  if(!areaOk){
+    err.textContent = TXT('اختار منطقة التوصيل الأول — من غيرها مش هنعرف نحسب رسوم التوصيل.','Pick your delivery area first — without it we cannot work out the delivery fee.');
+    S.areaName = null; renderAreas(); updateCheckTotals();
+    try{ document.getElementById('areaChips').scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){}
+    return;
+  }
   if(S.pay === 'wallet' && !($('#payRef').value || '').trim()){ err.textContent = 'اكتب رقم عملية التحويل بعد ما تحوّل.'; return; }
   const btn = $('#ckGo');
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> بنبعت للمحل…';
@@ -2430,7 +2439,7 @@ async function loadAreas(){
 function renderAreas(){
   const box = $('#areaChips'); if(!box) return;
   const list = S.areas || [];
-  if(!list.length){ box.innerHTML = '<div style="font-size:12px;font-weight:700;color:#8C8471">' + TXT('مفيش مناطق متاحة دلوقتي — التوصيل هيبقى بدون رسوم.','No areas available right now — no delivery fee.') + '</div>'; return; }
+  if(!list.length){ box.innerHTML = '<div style="font-size:12px;font-weight:700;color:#B42318">' + TXT('مفيش مناطق متاحة دلوقتي — التوصيل مش متاح. جرّب تاني بعد شوية.','No areas are open right now — delivery is unavailable. Please try again later.') + '</div>'; return; }
   box.innerHTML = list.map(function(a){
     const on = a.name === S.areaName;
     return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-area="' + esc(a.name) + '" style="padding:8px 12px;font-size:12.5px">'
@@ -2459,6 +2468,16 @@ function updateCheckTotals(){
   var tipRow = $('#ckTipRow'), tipEl = $('#ckTip');
   if(tipRow && tipEl){ tipRow.style.display = tip > 0 ? '' : 'none'; tipEl.textContent = money(tip); }
   $('#ckTotal').textContent = money(t.sub + t.fee + tip);
+  const hasAreas = (S.areas || []).length > 0;
+  const picked = !!S.areaName && (S.areas || []).some(function(a){ return a.name === S.areaName; });
+  const go = $('#ckGo');
+  if(go){ go.disabled = !picked; go.style.opacity = picked ? '' : '.55'; }
+  const hint = $('#ckAreaHint');
+  if(hint){
+    if(!hasAreas){ hint.style.display = ''; hint.textContent = TXT('التوصيل مش متاح دلوقتي — مفيش مناطق متاحة. جرّب تاني بعد شوية.','Delivery is unavailable right now — no areas are open. Please try again later.'); }
+    else if(!picked){ hint.style.display = ''; hint.textContent = TXT('اختار منطقة التوصيل الأول عشان نحسب الرسوم.','Pick your delivery area first so we can work out the fee.'); }
+    else { hint.style.display = 'none'; hint.textContent = ''; }
+  }
 }
 $('#tipChips').addEventListener('click', function(e){
   const b = e.target.closest('[data-tip]'); if(!b) return;
